@@ -1,0 +1,16 @@
+/* Original third-party logo pixels remain unchanged; only their framing varies. */
+.lv-brand-logo{display:block;max-width:100%;overflow:hidden;flex:none}
+.lv-brand-gallery__visual{height:160px;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff}
+.lv-brand-gallery__visual--dark{background:#000}
+.lv-brand-gallery__visual>.lv-brand-logo{width:100%;height:100%;max-width:144px;max-height:80px}
+.lv-brand-gallery__visual>.lv-brand-logo--santander{max-width:84px;max-height:76px}
+.lv-brand-gallery__visual>.lv-brand-logo--rappi{max-width:100px;max-height:80px}
+.lv-brand-gallery__visual>.lv-brand-logo--tiendanube{max-width:160px;max-height:40px}
+.lv-brand-gallery__visual>.lv-brand-logo--pascual-toso{max-width:160px;max-height:64px}
+.lv-brand-gallery__visual>.lv-brand-logo--filtr{max-width:124px;max-height:76px}
+.lv-brand-gallery__visual>.lv-brand-logo--ey{max-width:100px;max-height:104px}
+.lv-brand-gallery__visual>.lv-brand-logo--cnea{max-width:104px;max-height:104px}
+.lv-brand-gallery__visual>.lv-brand-logo--signum{max-width:108px;max-height:108px}
+.lv-brand-gallery__visual>.lv-brand-logo--la-tranquera{max-width:96px;max-height:120px}
+.lv-brand-gallery__visual>.lv-brand-logo--tec5-tech{max-width:160px;max-height:64px}
+.lv-brand-gallery__visual>.lv-brand-logo--ssf{max-width:160px;max-height:80px}

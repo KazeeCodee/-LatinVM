@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-13",
+  "sourceWebsite": "https://www.latinvm.com/",
+  "rights": "Material del portfolio público de LatinVM, reutilizado para su propuesta de rediseño. Derechos de sus titulares.",
+  "assets": [
+    {"asset":"assets/hero-cinema.jpg","source":"../site-archive/assets/images/f75b0545524db06b26e8.jpg"},
+    {"asset":"assets/podcast-scene.webp","source":"../site-archive/assets/images/d79cf110e94e13b260a4.jpeg","transformation":"WebP, ancho 1600 px"},
+    {"asset":"assets/podcast-closeup.webp","source":"../site-archive/assets/images/811af5c7df5cc53f8096.jpeg","transformation":"WebP, ancho 1600 px"},
+    {"asset":"assets/tranquera-hero.mp4","source":"../output/media-candidates/tranquera-source.mp4","transformation":"Extracto 13–30 s, sin audio, recorte inferior para excluir subtítulos, 1280x608 H.264"},
+    {"asset":"assets/tranquera-poster.jpg","source":"../output/media-candidates/tranquera-source.mp4","transformation":"Fotograma del extracto"},
+    {"asset":"assets/tranquera-film.mp4","source":"../output/media-candidates/tranquera-source.mp4","transformation":"Video completo, 1280x720 H.264 y AAC, audio y encuadre conservados"},
+    {"asset":"assets/futvoley-hero.mp4","source":"../output/media-candidates/futvoley-source.mp4","transformation":"Extracto 6–18 s, sin audio, 1280x720 H.264"},
+    {"asset":"assets/futvoley-poster.jpg","source":"../output/media-candidates/futvoley-source.mp4","transformation":"Fotograma del extracto"}
+  ]
+}

@@ -1,0 +1,375 @@
+// Fuente editorial del rediseño. Los importes, cupos y condiciones comerciales
+// cambian: este módulo conserva la oferta documentada sin fijarlos como vigentes.
+
+export const official = 'https://www.latinvm.com';
+
+export const contact = {
+  email: 'info@latinvm.com',
+  phone: '+54 9 11 5486-7705',
+  wa: 'https://wa.me/5491154867705',
+  address: 'Reconquista 617, San Nicolás, Ciudad de Buenos Aires',
+  instagram: 'https://www.instagram.com/latinvmok/',
+  youtube: 'https://www.youtube.com/c/LatinVM',
+  reserve: `${official}/reservar`,
+  plans: `${official}/pricing-plans/plans-pricing`,
+  courseAccess: `${official}/videoscursos`,
+};
+
+export const services = [
+  {
+    slug: 'podcast', number: '01', name: 'Podcast', tag: 'Grabación en estudio',
+    short: 'Un lugar y un equipo para que la conversación fluya.',
+    teaser: 'Un lugar y un equipo para que la conversación fluya.',
+    line: 'Una conversación pensada para verse y escucharse.',
+    description: 'Grabación audiovisual de entrevistas, programas y series de podcast para marcas y creadores.',
+    image: 'studio-talk.webp',
+    alt: 'Dos personas conversan ante cámaras y micrófonos en un set de LatinVM.',
+    paragraph: 'Elegimos el set, el sonido y la cantidad de cámaras según el formato. LatinVM publica configuraciones de hasta seis cámaras mirrorless. Si necesitás edición del episodio o piezas adicionales, lo acordamos en la propuesta.',
+    uses: ['Entrevistas y conversaciones', 'Programas para marcas y creadores', 'Series de episodios y contenidos recurrentes'],
+    process: ['Contanos quiénes participan, cuánto dura el programa y con qué frecuencia grabás.', 'Definimos set, cámaras, audio y entregables.', 'Coordinamos la grabación y, si corresponde, la edición.'],
+    faq: [
+      ['¿La edición está incluida?', 'LatinVM la ofrece como opción. Indicá qué versión final necesitás y la incluimos en el alcance a cotizar.'],
+      ['¿Puedo grabar varios episodios?', 'Sí. Contanos cuántos y con qué frecuencia; para una producción regular, también podés conocer el Club de Creadores.'],
+      ['¿Se graba siempre con seis cámaras?', 'No. La cantidad de cámaras se define para cada formato; seis es la capacidad máxima publicada, no una inclusión automática.'],
+    ],
+    related: 'club-de-creadores',
+    cta: 'Consultar grabación de podcast',
+  },
+  {
+    slug: 'streaming', number: '02', name: 'Streaming', tag: 'En estudio o en locación',
+    short: 'La transmisión ocurre en tiempo real. La preparación, antes.',
+    teaser: 'La transmisión ocurre en tiempo real. La preparación, antes.',
+    line: 'Producimos el vivo para quienes están ahí y quienes miran desde lejos.',
+    description: 'Transmisiones en vivo de eventos corporativos, shows, programas y encuentros.',
+    image: 'futvoley.webp',
+    alt: 'Partido de futvoley incluido en el portfolio de streaming de LatinVM.',
+    paragraph: 'Trabajamos en el estudio o en locaciones como teatros, salones y espacios de conferencias. La web original incluye sonido e iluminación para espacios que lo necesiten; plataforma, operación, señal y montaje se definen para cada evento.',
+    uses: ['Presentaciones y eventos corporativos', 'Shows y conferencias', 'Programas y conversaciones en vivo'],
+    process: ['Compartinos fecha, lugar, duración y plataforma de emisión.', 'Revisamos necesidades de sonido, iluminación, cámaras y conexión.', 'Coordinamos la operación y la puesta en vivo.'],
+    faq: [
+      ['¿Puede hacerse fuera del estudio?', 'Sí. LatinVM publica transmisiones tanto en su estudio como en locación.'],
+      ['¿También queda un video para publicar después?', 'El registro y las entregas posteriores se acuerdan para cada proyecto. Contanos qué necesitás conservar del vivo.'],
+    ],
+    related: 'cobertura-eventos',
+    cta: 'Cotizar un streaming',
+  },
+  {
+    slug: 'cobertura-eventos', number: '03', name: 'Cobertura audiovisual', tag: 'Eventos y shows',
+    short: 'Registramos lo que pasó para que pueda seguir circulando.',
+    teaser: 'Registramos lo que pasó para que pueda seguir circulando.',
+    line: 'Un evento dura unas horas. Su registro puede durar más.',
+    description: 'Filmación de eventos institucionales, shows y obras de teatro, con una pieza editada para compartir.',
+    image: 'santander-project.webp',
+    alt: 'Panelistas en una pieza del portfolio de LatinVM asociada a Santander.',
+    paragraph: 'Capturamos momentos, voces y contexto. El servicio publicado menciona la edición de un resumen de la cobertura; duración, formatos de entrega y necesidades de difusión se acuerdan antes del evento.',
+    uses: ['Encuentros y lanzamientos corporativos', 'Shows y obras de teatro', 'Activaciones y experiencias de marca'],
+    process: ['Contanos fecha, lugar, programa y resultado esperado.', 'Definimos el equipo y los momentos prioritarios.', 'Filmamos y preparamos el resumen editado acordado.'],
+    faq: [
+      ['¿Cobertura y streaming son lo mismo?', 'No. El streaming transmite mientras sucede; la cobertura registra material para una pieza posterior. Se pueden combinar.'],
+      ['¿Cuánto dura el video final?', 'Depende del evento y de los canales donde quieras usarlo. Definimos duración y formatos en la propuesta.'],
+    ],
+    related: 'streaming',
+    cta: 'Consultar cobertura de evento',
+  },
+  {
+    slug: 'alquiler-estudio-fotografico', number: '04', name: 'Estudio fotográfico', tag: 'Reconquista 617 · CABA',
+    short: 'Un espacio para hacer fotos y video de producto.',
+    teaser: 'Un espacio para hacer fotos y video de producto.',
+    line: 'El espacio, los fondos y tiempo para construir la imagen.',
+    description: 'Alquiler de espacio con fondos para sesiones de producto, retratos y books.',
+    image: 'studio-photo.webp',
+    alt: 'Espacio fotográfico con fondo de color en LatinVM.',
+    paragraph: 'El estudio publicado ofrece fondos infinitos y uso para foto y videoproducto. Contanos qué vas a fotografiar, cuántas personas participarán y si necesitás recursos adicionales: el alquiler del espacio no implica fotógrafo, estilismo o retoque incluidos.',
+    uses: ['Producto y campañas', 'Retratos y books', 'Contenido fotográfico y videoproducto'],
+    process: ['Contanos tipo de sesión, fecha y equipo humano.', 'Confirmamos espacio, fondos, equipamiento y condiciones disponibles.', 'Coordinamos el turno y la preparación del set.'],
+    faq: [
+      ['¿El alquiler incluye fotógrafo?', 'No damos por incluido un servicio fotográfico. Contanos si necesitás fotógrafo o asistencia para recibir una propuesta adecuada.'],
+      ['¿Qué fondos hay?', 'LatinVM publica fondos infinitos de 3 y 6 metros de ancho. Consultá colores, estado y disponibilidad para la fecha de tu sesión.'],
+    ],
+    related: 'estudio',
+    cta: 'Consultar el estudio fotográfico',
+  },
+];
+
+export const projects = [
+  {
+    slug: 'futvoley', title: 'Futvoley · Avellaneda', category: 'Streaming deportivo',
+    image: 'futvoley.webp', alt: 'Jugadores durante una competencia de futvoley.',
+    intro: 'La competencia, en vivo y en pantalla.',
+    detail: 'LatinVM presenta este trabajo como producción y streaming de una competencia de futvoley en Avellaneda.',
+    credit: 'Producción y streaming: LatinVM.',
+    service: 'streaming', media: 'futvoley-hero.mp4',
+    note: 'El inicio original afirma explícitamente producción y streaming por LatinVM. El video Wix directo respondió 403 y el enlace HLS archivado respondió 404; se usa el portfolio oficial. Confirmar permisos de reutilización del fragmento.',
+  },
+  {
+    slug: 'santander-payments-day', title: 'Santander Payments Day', category: 'Evento corporativo',
+    image: 'santander-project.webp', alt: 'Presentación y panelistas de Santander Payments Day.',
+    intro: 'Un evento de negocios llevado a otras pantallas.',
+    detail: 'LatinVM incluye la cobertura de Santander en su portfolio. La comunicación corporativa de LatinVM también menciona la realización y el streaming de Payment’s Day.',
+    credit: 'Santander Payments Day · realización y streaming presentados por LatinVM.',
+    service: 'cobertura-eventos',
+    note: 'El video Wix directo respondió 403 y el enlace HLS archivado respondió 404; se usa el portfolio oficial. No publicar métricas ni afirmar relación comercial vigente con Santander.',
+  },
+  {
+    slug: 'discovery-day-don-armando', title: 'Discovery Day · Don Armando', category: 'Programa en vivo',
+    image: 'discovery-day.webp', alt: 'Imagen de Discovery Day Franquicias Don Armando, pieza presente en el portfolio LatinVM.',
+    intro: 'Un encuentro de franquicias con preguntas en directo.',
+    detail: 'El episodio de Discovery Day Franquicias Don Armando aparece entre los trabajos publicados por LatinVM. El programa es de Canudas Franquicias.',
+    credit: 'Programa de Canudas Franquicias · pieza incluida en el portfolio de LatinVM.',
+    service: 'streaming', url: 'https://www.youtube.com/watch?v=mJSKXts8Bas',
+    note: 'Atribuir la titularidad del programa a Canudas. No convertir sus datos comerciales ni su email en información de LatinVM.',
+  },
+  {
+    slug: 'daniel-gambartte', title: 'Daniel Gambartte · Teatro Broadway', category: 'Show en vivo',
+    image: null, alt: '',
+    intro: 'Un escenario también puede viajar en video.',
+    detail: 'El trabajo de Daniel Gambartte en el Teatro Broadway de Rosario integra la selección de producciones publicada por LatinVM.',
+    credit: 'Daniel Gambartte en Teatro Broadway, Rosario · portfolio de LatinVM.',
+    service: 'cobertura-eventos',
+    note: 'No hay imagen local específica ni detalle de rol o alcance. El video Wix directo respondió 403 y el enlace HLS archivado respondió 404; se usa el portfolio oficial, sin inventar un enlace directo.',
+  },
+  {
+    slug: 'tedx-patricia-jebsen', title: 'Generaciones en conflicto · Patricia Jebsen', category: 'Charla TEDx',
+    image: 'tedx.webp', alt: 'Patricia Jebsen en una charla TEDx publicada en el portfolio LatinVM.',
+    intro: 'Una charla sobre generaciones y nuevas formas de trabajar.',
+    detail: 'La charla de Patricia Jebsen en TEDxPlaza Francia Women aparece en el portfolio de LatinVM.',
+    credit: 'TEDxPlaza Francia Women · Patricia Jebsen · portfolio de LatinVM.',
+    service: 'cobertura-eventos', url: 'https://www.youtube.com/watch?v=vdrvv2Y9M7Y',
+    note: 'TEDx es una marca de terceros; confirmar alcance de participación y permiso de uso de marca e imagen.',
+  },
+  {
+    slug: 'la-tranquera', title: 'La Tranquera', category: 'Filmación de marca',
+    image: 'tranquera-poster.jpg', alt: 'Imagen de La Tranquera presente en el portfolio de LatinVM.',
+    intro: 'Una marca y sus protagonistas frente a cámara.',
+    detail: 'La pieza de La Tranquera por Miguel Ángel Gasparini integra la selección de trabajos que LatinVM publica.',
+    credit: 'La Tranquera · pieza de Miguel Ángel Gasparini incluida en el portfolio de LatinVM.',
+    service: 'cobertura-eventos', media: 'tranquera-film.mp4',
+    note: 'El video Wix directo respondió 403 y el enlace HLS archivado respondió 404; se usa el portfolio oficial. La categoría describe el formato visual; confirmar rol exacto y derechos.',
+  },
+  {
+    slug: 'pulmon-creativo', title: 'Pulmón Creativo · Cris Morena', category: 'Entrevista',
+    image: 'pulmon-creativo.webp', alt: 'Cris Morena en una entrevista de Pulmón Creativo.',
+    intro: 'Una conversación sobre procesos e inspiración.',
+    detail: 'El episodio de Pulmón Creativo con Cris Morena figura entre las piezas incluidas en el portfolio de LatinVM.',
+    credit: 'Pulmón Creativo · entrevista con Cris Morena · portfolio de LatinVM.',
+    service: 'podcast', url: 'https://www.youtube.com/watch?v=8EDdhkfPW4w',
+    note: 'El programa y la figura entrevistada son de terceros; confirmar participación y autorización de uso.',
+  },
+  {
+    slug: 'pinta-charla', title: 'Pinta Charla · Nico Barral', category: 'Programa de entrevistas',
+    image: 'pinta-charla.webp', alt: 'Presentadores del episodio de Pinta Charla con Nico Barral.',
+    intro: 'Una charla que encuentra su propio formato.',
+    detail: 'El episodio de Pinta Charla con Nico Barral aparece en la selección de trabajos publicada por LatinVM.',
+    credit: 'Pinta Charla, de Nacho Piccardo · episodio con Nico Barral · portfolio de LatinVM.',
+    service: 'podcast', url: 'https://www.youtube.com/watch?v=VQNlvAHNJTM',
+    youtube: 'https://www.youtube.com/watch?v=VQNlvAHNJTM',
+    note: 'Créditos del ciclo y alcance técnico de LatinVM pendientes de confirmación.',
+  },
+];
+
+export const courses = [
+  {
+    slug: 'curso-de-radioformula', title: 'Radiofórmula', topic: 'Radio y conducción',
+    summary: 'Conducción, tiempos y transiciones en una radio musical, con práctica de estilos y turnos al aire.',
+    modality: 'Presencial y virtual', status: 'Consultar próxima edición', duration: '4 clases de 2 horas en el programa publicado',
+    instructor: 'Nico Maldonado',
+    topics: [
+      'Fundamentos: reloj de radiofórmula, estilos de emisora, oído inteligente, surfeo de canciones y trabajo con operador.',
+      'Estilo LOS40: inicio de turno, presentación de canciones, datos de artistas, lectura de PNT, tiempo y transiciones.',
+      'Estilo Aspen: venta de canciones, reloj de programación, menciones pautadas, clásicos en vivo y gestión del tránsito.',
+      'Simulación de turno: media hora al aire, práctica de ambos estilos, seguridad en el discurso y devolución final.',
+    ],
+  },
+  {
+    slug: 'cursoediciondeaudio', title: 'Grabación y edición de podcast', topic: 'Audio y podcast',
+    summary: 'Grabá, editá y exportá un episodio en Cubase, desde la toma de voz hasta la publicación.',
+    modality: 'Grabado', status: 'Consultar acceso', duration: '6 módulos en el programa publicado',
+    instructor: 'Tomás Juresa',
+    topics: [
+      'Introducción a Cubase: parámetros de audio, configuración del programa y formatos MP3, WAV y FLAC.',
+      'Grabación: tipos de micrófono, técnicas para una toma limpia, niveles y reducción de ruido.',
+      'Edición básica: importación, organización de archivos, montaje de pistas, limpieza y ajuste de ganancia.',
+      'Procesamiento: ecualización, compresión, reverberación y efectos sonoros.',
+      'Multipista y automatizaciones: volumen, efectos, plugins para voz y construcción de ambiente.',
+      'Exportación y publicación: masterización básica, bitrate, sample rate y distribución en plataformas.',
+    ],
+  },
+  {
+    slug: 'cursoedicionvideo', title: 'Edición de videos en CapCut', topic: 'Video y edición',
+    summary: 'Organizá clips, trabajá con capas, textos, audio y color, y prepará videos para publicar.',
+    modality: 'Grabado', status: 'Consultar acceso', duration: '8 módulos en el programa publicado',
+    instructor: 'Tomás Juresa',
+    topics: [
+      'Conociendo CapCut: configuración, sincronización entre celular y PC, interfaz y herramientas.',
+      'Edición básica: importación y organización de clips, cortes, velocidad y transiciones.',
+      'Edición avanzada: capas, superposiciones, keyframes, filtros y efectos visuales.',
+      'Audio y música: edición, sincronización, efectos de sonido y reducción de ruido.',
+      'Textos y gráficos: animaciones, stickers, emojis y subtítulos automáticos o manuales.',
+      'Color y calidad: brillo, contraste, saturación, LUTs y optimización de imagen.',
+      'Exportación: configuraciones para TikTok, Instagram y YouTube, y compresión.',
+      'Flujo de trabajo: atajos, técnicas de edición y errores frecuentes.',
+    ],
+  },
+  {
+    slug: 'historia-del-arte', title: 'Historia del arte', topic: 'Cultura visual',
+    summary: 'Un recorrido desde el mundo antiguo hasta las vanguardias del siglo XX.',
+    modality: 'Grabado', status: 'Consultar acceso', duration: '4 clases en el programa publicado',
+    instructor: 'Luly Tedesco',
+    topics: [
+      'Qué entendemos por arte, fundamentos y las Siete Maravillas del Mundo Antiguo.',
+      'Edad Media y Barroco: mosaicos bizantinos, vitrales góticos, teatralidad y emoción.',
+      'Obras de Botticelli y Miguel Ángel; Romanticismo y Realismo en el siglo XIX.',
+      'Vanguardias del siglo XX: Impresionismo, Cubismo y Surrealismo.',
+    ],
+  },
+  {
+    slug: 'iluminaciondevideos', title: 'Iluminación de videos', topic: 'Producción audiovisual',
+    summary: 'Una propuesta presencial sobre iluminación para video.',
+    modality: 'Presencial', status: 'Próximamente', duration: 'Programa por anunciar',
+    instructor: 'Tomás Juresa', topics: [],
+  },
+  {
+    slug: 'manejodecamara', title: 'Operación audiovisual', topic: 'Producción en vivo',
+    summary: 'Cámara, iluminación, captura de audio y realización de transmisiones con OBS.',
+    modality: 'Presencial', status: 'Consultar próxima edición', duration: '8 clases de 2 horas en el programa publicado',
+    instructor: 'Tomás Juresa',
+    topics: [
+      'Cámaras y lentes: sensores, ISO, obturación, diafragma, mirrorless, encuadre, planos y movimientos.',
+      'Iluminación: teoría del color, esquemas para set y croma, parrilla, modificadores y climas visuales.',
+      'Sonido: micrófonos corbatero, shotgun, condensador y dinámico; niveles, interfaces y monitoreo.',
+      'Realización con OBS: escenas, fuentes, filtros, transiciones, bitrates, multicámara y protocolos de transmisión.',
+    ],
+  },
+  {
+    slug: 'producí-y-grabá-tu-canción', title: 'Producí y grabá tu canción', topic: 'Música y grabación',
+    summary: 'Grabá, editá y mezclá voces con un flujo de trabajo práctico.',
+    modality: 'Grabado', status: 'Consultar acceso', duration: '4 clases en el programa publicado',
+    instructor: 'Luke Sky',
+    topics: [
+      'Configuración del entorno, micrófono, monitoreo, niveles y primeras tomas.',
+      'Edición vocal: cortes, warp, fades, limpieza, organización, niveles y automatización.',
+      'Procesamiento: ecualización, compresión, reverb, delay y cadena vocal.',
+      'Mezcla final: balance, paneo, mastering básico y exportación WAV/MP3.',
+    ],
+  },
+];
+
+export const guides = [
+  {
+    slug: 'que-incluye-grabar-un-podcast', title: '¿Qué incluye grabar un podcast en estudio?', topic: 'Podcast',
+    summary: 'Cámaras, sonido, edición y entregables: lo que conviene definir antes de grabar.', service: 'podcast',
+    paragraphs: [
+      'Empezá por el formato: entrevista, conversación o programa con secciones. La cantidad de personas, la duración y la frecuencia cambian la configuración necesaria.',
+      'Separá la sesión de grabación de las entregas finales. Edición, recortes y piezas para redes son tareas posteriores que deben figurar en la propuesta.',
+      'LatinVM publica capacidad de hasta seis cámaras, pero cada producción usa una configuración propia. Contanos qué querés grabar y te ayudamos a definirla.',
+    ],
+  },
+  {
+    slug: 'grabacion-puntual-o-plan-mensual', title: '¿Una grabación puntual o un plan mensual?', topic: 'Club de Creadores',
+    summary: 'Cómo decidir si te conviene probar una idea o sostener un programa.', service: 'club-de-creadores',
+    paragraphs: [
+      'Una sesión puntual puede servir para grabar un piloto, hacer una entrevista o resolver una pieza aislada. Un plan recurrente cobra sentido cuando conocés tu frecuencia de producción.',
+      'Antes de comparar opciones, estimá cuántas horas de estudio necesitás por mes, qué set usás y qué entregables querés. Tiempo de estudio y contenido terminado no son lo mismo.',
+      'El Club ofrece modalidades de uso recurrente. Consultá la disponibilidad, las inclusiones y las condiciones actuales para elegir una frecuencia sostenible.',
+    ],
+  },
+  {
+    slug: 'como-cotizar-un-streaming', title: 'Qué datos preparar para cotizar un streaming', topic: 'Streaming',
+    summary: 'Una lista breve para ordenar fecha, espacio y operación antes de transmitir.', service: 'streaming',
+    paragraphs: [
+      'Fecha, lugar, duración estimada y plataforma de emisión son los primeros datos. Ayuda saber si habrá público, ponentes remotos o videos pregrabados.',
+      'La conectividad, el sonido, la iluminación, el acceso para montar equipos y los tiempos del evento influyen en la propuesta. Si falta algún dato, empezamos por lo que ya sabés.',
+      'Pedí que la propuesta distinga preparación, operación del vivo y entregas posteriores. La cantidad de cámaras, por sí sola, no describe todo el trabajo.',
+    ],
+  },
+  {
+    slug: 'streaming-o-cobertura', title: '¿Streaming o cobertura editada?', topic: 'Eventos',
+    summary: 'Dos maneras distintas de llevar un evento a otras pantallas.', service: 'cobertura-eventos',
+    paragraphs: [
+      'Si querés que una audiencia participe mientras ocurre el evento, necesitás una transmisión en vivo.',
+      'Si buscás una pieza para compartir después, la cobertura audiovisual permite elegir momentos, voces e imágenes durante la edición.',
+      'Algunos proyectos requieren ambas cosas. Contanos objetivo, audiencia y fecha para definir una combinación que tenga sentido.',
+    ],
+  },
+  {
+    slug: 'preparar-sesion-producto', title: 'Cómo preparar una sesión de producto en estudio', topic: 'Fotografía',
+    summary: 'Un brief simple para aprovechar mejor el tiempo de estudio.', service: 'alquiler-estudio-fotografico',
+    paragraphs: [
+      'Definí cuántos productos vas a fotografiar y dónde se usarán las imágenes. Eso orienta fondos, orientación, composición y tiempo de montaje.',
+      'Traé referencias visuales, una lista de tomas prioritarias y los productos revisados. Reservá tiempo para preparación, cambios de escena y desmontaje.',
+      'Antes de reservar, confirmá qué incluye el espacio y qué otros recursos necesitás. Fotógrafo, retoque o asistencia deben pedirse expresamente.',
+    ],
+  },
+  {
+    slug: 'presupuesto-produccion-audiovisual', title: 'Qué influye en un presupuesto audiovisual', topic: 'Producción',
+    summary: 'Las variables que ayudan a recibir una propuesta ajustada al proyecto.', service: 'servicios',
+    paragraphs: [
+      'Una producción se define por su objetivo y alcance: qué se filma, dónde, cuándo, con cuántas personas y qué piezas deben entregarse.',
+      'La etapa posterior también cuenta. Una transmisión, un registro sin editar y una serie de clips finales son resultados diferentes. Pedí que se especifiquen entregables y plazos.',
+      'No necesitás un brief técnico para preguntar. Contanos para quién es el contenido, cómo se usará y cuándo lo necesitás.',
+    ],
+  },
+];
+
+export const socialClips = [
+  {
+    slug: 'sin-pauta', title: 'Sin Pauta', subtitle: 'Conversación con Malena Miranda Guarrochena',
+    author: 'Lucas Malaspina', authorUrl: 'https://www.youtube.com/@Lucas_Malaspina',
+    video: 'social-sin-pauta.mp4', poster: 'social-sin-pauta.jpg',
+    url: 'https://www.youtube.com/watch?v=JCP434ysvgI',
+    format: 'Entrevista', label: 'Del portfolio publicado de LatinVM',
+  },
+  {
+    slug: 'empresarios', title: 'Empresarios con Impacto', subtitle: 'Conversaciones sobre negocios y crecimiento',
+    author: 'Empresarios Con Impacto', authorUrl: 'https://www.youtube.com/@empresariosconimpacto',
+    video: 'social-empresarios.mp4', poster: 'social-empresarios.jpg',
+    url: 'https://www.youtube.com/watch?v=7gKBem19Qy8',
+    format: 'Programa de entrevistas', label: 'Del portfolio publicado de LatinVM',
+  },
+  {
+    slug: 'freddo', title: 'Discovery Day · Freddo', subtitle: 'Programa de Canudas Franquicias',
+    author: 'Canudas | Consultora de franquicias', authorUrl: 'https://www.youtube.com/@canudasfranquicias',
+    video: 'social-freddo.mp4', poster: 'social-freddo.jpg',
+    url: 'https://www.youtube.com/watch?v=k2Cof7UrPHA',
+    format: 'Programa en vivo', label: 'Del portfolio publicado de LatinVM',
+  },
+];
+
+export const studio = {
+  name: 'Estudio LatinVM', address: contact.address,
+  neighborhood: 'Microcentro, CABA',
+  description: 'Un espacio para grabar conversaciones, transmitir, fotografiar y formar equipos en el centro de Buenos Aires.',
+  visualSettings: 6,
+  simultaneousStudios: 3,
+  trainingHall: true,
+  photoBackgrounds: ['3 m de ancho', '6 m de ancho'],
+  photoBackgroundLength: '11 m de largo',
+  images: [
+    { file: 'studio-talk.webp', alt: 'Conversación con micrófonos y cámaras en un set de LatinVM.' },
+    { file: 'studio-table.webp', alt: 'Mesa y equipamiento preparados para una grabación en LatinVM.' },
+    { file: 'studio-photo.webp', alt: 'Espacio fotográfico con fondo de color en LatinVM.' },
+    { file: 'podcast-closeup.webp', alt: 'Cámara y micrófono durante una grabación.' },
+  ],
+  detail: 'La web de LatinVM describe seis escenarios visuales, tres estudios que pueden funcionar simultáneamente y un hall para capacitaciones. La configuración disponible se confirma para cada fecha.',
+  mapUrl: 'https://maps.google.com/?q=Reconquista+617+Buenos+Aires',
+};
+
+export const club = {
+  name: 'Club de Creadores',
+  snapshotDate: '2026-10-13',
+  planAvailability: 'Consultá planes, horas e inclusiones vigentes antes de contratar.',
+  short: 'Una forma de volver al estudio y sostener una producción con frecuencia.',
+  description: 'El Club reúne planes de uso recurrente del espacio. Elegí según las horas que necesitás, el tipo de producción y tu manera de organizar la agenda.',
+  planNames: ['Creadores Base', 'Creadores Medio', 'Full Pack 4hs', 'Full Pack 8hs', 'FotoClub'],
+  plans: [
+    { name: 'Creadores Base', hours: '2 horas por mes', inclusions: ['Uso recurrente del estudio'], fit: 'Para empezar con una frecuencia mensual.' },
+    { name: 'Creadores Medio', hours: '4 horas por mes', inclusions: ['Uso recurrente del estudio'], fit: 'Para proyectos que necesitan más tiempo de grabación.' },
+    { name: 'Full Pack 4hs', hours: '4 horas por mes', inclusions: ['Día y horario fijo de 1 hora por semana', 'Reserva prioritaria'], fit: 'Para sostener una cita semanal.' },
+    { name: 'Full Pack 8hs', hours: '8 horas por mes', inclusions: ['Día y horario fijo de 2 horas por semana', 'Reserva prioritaria'], fit: 'Para programas con sesiones semanales más largas.' },
+    { name: 'FotoClub', hours: '6 horas por mes', inclusions: ['Uso del ciclorama para fotografía', 'Técnica de fondos según disponibilidad el día de la reserva'], fit: 'Para sesiones de fotografía distribuidas durante el mes.' },
+  ],
+  selectionPrompt: 'Contanos qué producís, cuántas veces al mes y qué necesitás del espacio. Te orientamos hacia las opciones disponibles.',
+  conditionsPrompt: 'Antes de elegir, consultá inclusiones, agenda, adicionales y condiciones vigentes.',
+  reserveUrl: contact.reserve,
+  plansUrl: contact.plans,
+};

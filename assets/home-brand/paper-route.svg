@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="2400" viewBox="0 0 4000 2400" fill="none" aria-hidden="true">
+  <g id="connected-paper-route" stroke-linecap="round" stroke-linejoin="round">
+    <path id="route-paper-edge" d="M650 550C1010 390 1300 360 1850 500C2380 690 2690 350 3150 600C3650 800 3680 1270 3250 1750C2860 2110 2350 2050 1900 1800C1470 1540 1030 1580 650 1750" stroke="#F7F3EB" stroke-width="48"/>
+    <path id="route-orange-paper" d="M650 550C1010 390 1300 360 1850 500C2380 690 2690 350 3150 600C3650 800 3680 1270 3250 1750C2860 2110 2350 2050 1900 1800C1470 1540 1030 1580 650 1750" stroke="#EA916B" stroke-width="24"/>
+  </g>
+  <g id="route-folded-paper-joins" fill="#F7F3EB" stroke="#EA916B" stroke-width="3" stroke-linecap="round">
+    <g transform="translate(1120 427) rotate(-10)"><path d="M-25-18H25L13 18H-37Z" stroke="none"/><path d="M-10-14-20 14"/></g>
+    <g transform="translate(2460 568) rotate(-8)"><path d="M-25-18H25L13 18H-37Z" stroke="none"/><path d="M-10-14-20 14"/></g>
+    <g transform="translate(3545 1120) rotate(90)"><path d="M-25-18H25L13 18H-37Z" stroke="none"/><path d="M-10-14-20 14"/></g>
+    <g transform="translate(2645 2022) rotate(3)"><path d="M-25-18H25L13 18H-37Z" stroke="none"/><path d="M-10-14-20 14"/></g>
+    <g transform="translate(1240 1636) rotate(1)"><path d="M-25-18H25L13 18H-37Z" stroke="none"/><path d="M-10-14-20 14"/></g>
+  </g>
+</svg>

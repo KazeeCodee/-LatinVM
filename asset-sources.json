@@ -1,0 +1,104 @@
+[
+  {
+    "asset": "assets/hero.webp",
+    "source": "../site-archive/assets/images/c6854afda810e8b000b5.jpeg",
+    "width": 1600,
+    "height": 2133
+  },
+  {
+    "asset": "assets/studio-table.webp",
+    "source": "../site-archive/assets/images/2b980e243820c7f958e7.jpeg",
+    "width": 1400,
+    "height": 1867
+  },
+  {
+    "asset": "assets/studio-talk.webp",
+    "source": "../site-archive/assets/images/b21296950358429d7268.jpeg",
+    "width": 1400,
+    "height": 1867
+  },
+  {
+    "asset": "assets/studio-photo.webp",
+    "source": "../site-archive/assets/images/b847da61a4fe4eed3c67.jpeg",
+    "width": 1400,
+    "height": 1867
+  },
+  {
+    "asset": "assets/production.webp",
+    "source": "../site-archive/assets/images/4b90eee4b9d3b1c743f2.jpeg",
+    "width": 1200,
+    "height": 1600
+  },
+  {
+    "asset": "assets/pinta-charla.webp",
+    "source": "../site-archive/assets/images/7157cfdf66f11c0a87ba.jpg",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "asset": "assets/pulmon-creativo.webp",
+    "source": "../site-archive/assets/images/781baad1e4be74f72915.jpg",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "asset": "assets/discovery-day.webp",
+    "source": "../site-archive/assets/images/30bc99cb8bee8d8a1ebf.jpg",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "asset": "assets/tedx.webp",
+    "source": "../site-archive/assets/images/f409bf6fd892c81ff436.jpg",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "asset": "assets/santander-project.webp",
+    "source": "../site-archive/assets/images/b4b2201cb7ebc6b6e5f4.jpg",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "asset": "assets/futvoley.webp",
+    "source": "../site-archive/assets/images/06eb1f7bf72b27c105c1.jpg",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "asset": "assets/latinvm-logo.webp",
+    "source": "../site-archive/assets/images/eb0f5aa38dce82db8ef2.jpg",
+    "width": 1200,
+    "height": 649
+  },
+  {
+    "asset": "assets/santander.webp",
+    "source": "../site-archive/assets/images/ebe3a6196c014070a512.png",
+    "width": 225,
+    "height": 225
+  },
+  {
+    "asset": "assets/tiendanube.webp",
+    "source": "../site-archive/assets/images/f09d837babc2e381b854.jpg",
+    "width": 400,
+    "height": 400
+  },
+  {
+    "asset": "assets/rappi.webp",
+    "source": "../site-archive/assets/images/faa448bd27312e8b0eb2.jpg",
+    "width": 400,
+    "height": 400
+  },
+  {
+    "asset": "assets/pascual-toso.webp",
+    "source": "../site-archive/assets/images/146ca6e513324c317d78.jpg",
+    "width": 400,
+    "height": 400
+  },
+  {
+    "asset": "assets/filtr.webp",
+    "source": "../site-archive/assets/images/9ac6bea140fb54e69213.jpg",
+    "width": 400,
+    "height": 400
+  }
+]

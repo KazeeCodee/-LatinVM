@@ -1,0 +1,194 @@
+.tour-learning {
+  --learning-cream: #f8f0e6;
+  --learning-amber: #f1b892;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--learning-cream);
+}
+
+.learning-copy {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(26px, 5vw, 84px);
+  width: min(100%, 1500px);
+  margin-inline: auto;
+  padding: 30px var(--tour-gutter, 6vw);
+}
+
+.learning-intro h2 {
+  max-width: 13ch;
+  margin: 10px 0 0;
+  font-size: clamp(43px, 5.8vw, 86px);
+}
+
+.learning-intro p:not(.tour-tail-label) {
+  max-width: 38ch;
+  margin: 17px 0 0;
+  color: #f3e5da;
+  font-size: clamp(15px, 1.42vw, 21px);
+  line-height: 1.38;
+}
+
+.learning-intro .tour-tail-label { color: var(--learning-amber); }
+.learning-intro .tour-tail-actions { margin-top: 20px; }
+.learning-intro .tour-tail-actions > a:not(.door-button), .learning-catalog { text-underline-offset: 5px; }
+.learning-catalog { display: inline-block; margin-top: 18px; font-weight: 650; }
+
+.tour-learning-club { background: radial-gradient(ellipse at 74% 51%, #563758 0%, #2c1b33 58%, #1b1424 100%); }
+.learning-club-copy { padding-block: 42px; }
+.learning-club-light {
+  position: absolute;
+  z-index: -1;
+  inset: -30%;
+  background:
+    radial-gradient(ellipse at 63% 72%, #96739b3d, transparent 36%),
+    conic-gradient(from 169deg at 78% 0, transparent 0deg, #e7a68933 13deg, transparent 37deg);
+}
+
+.learning-slate-art {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: center;
+  width: min(100%, 535px);
+  min-width: 0;
+  perspective: 980px;
+  pointer-events: none;
+}
+
+.learning-slate {
+  --jaw-height: 16.89%;
+  position: relative;
+  width: 100%;
+  /* The open arm extends above the board in proportion to its width. */
+  margin-top: 42%;
+  aspect-ratio: 1102 / 669;
+  filter: drop-shadow(0 18px 23px #09060bc9);
+  transform: rotateY(-12.5deg) rotateZ(-4deg);
+}
+
+/* The board and hinged bar share one transparent photographic asset. */
+.learning-slate-body, .learning-jaw-hinge {
+  position: absolute;
+  overflow: clip;
+}
+
+.learning-slate-body { inset: 0; }
+.learning-jaw-hinge {
+  inset-inline: 0;
+  top: calc(-1 * var(--jaw-height) + 2px);
+  height: var(--jaw-height);
+  transform-origin: 5.5% 98%;
+  transform: rotate(-16deg);
+}
+
+.learning-slate-body img, .learning-jaw-hinge img {
+  display: block;
+  position: absolute;
+  left: -19.78%;
+  width: 139.38%;
+  max-width: none;
+  height: auto;
+}
+
+.learning-slate-body img { top: -43.65%; }
+.learning-jaw-hinge img { top: -84.96%; }
+
+.learning-mate {
+  position: absolute;
+  bottom: 5%;
+  right: 7%;
+  width: 17%;
+  height: auto;
+  filter: drop-shadow(0 6px 12px #0009);
+  transform: rotate(13deg);
+}
+
+.tour-learning-courses { background: #23152a; }
+.learning-courses-room, .learning-courses-light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.learning-courses-room {
+  background:
+    linear-gradient(90deg, #140e18f7 0%, #140e18c4 47%, #140e184f 100%),
+    linear-gradient(0deg, #120c16a3, transparent 65%),
+    url('/assets/studio-gallery/15.webp') 58% 58% / cover,
+    radial-gradient(ellipse at 83% 50%, #66433d, #261b30 72%);
+}
+
+.learning-courses-light {
+  inset: -18%;
+  background: conic-gradient(from 173deg at 77% 0, transparent 0deg, #ffba8b45 12deg, #df977722 29deg, transparent 47deg);
+  opacity: .61;
+}
+
+.learning-courses-copy { align-items: end; }
+.learning-course-program {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 3px clamp(10px, 1.65vw, 24px);
+  list-style: none;
+  color: #fff0e4;
+  border: 1px solid #edd0bc59;
+  border-left: 3px solid #edb58b;
+  border-radius: 5px;
+  background: linear-gradient(127deg, #2d2029f5 0%, #251b22ed 100%);
+  box-shadow: 0 20px 38px #08050980;
+}
+
+.learning-course-program li + li { border-top: 1px solid #f1dccc36; }
+.learning-course-program a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 9px 4px;
+  color: inherit;
+  font-size: clamp(15px, 1.4vw, 23px);
+  font-weight: 650;
+  line-height: 1.15;
+  text-decoration: none;
+}
+
+.learning-course-program a:hover, .learning-course-program a:focus-visible { color: #f8b68f; }
+.learning-course-program a small { display: block; margin-top: 4px; color: #efd6c8; font-size: .72em; font-weight: 500; }
+.learning-course-program a > span[aria-hidden] { flex: none; color: #f3b087; }
+
+@media (max-width: 700px) {
+  .learning-copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    width: min(100%, 485px);
+    padding: var(--mobile-section-space) clamp(16px, 5vw, 25px);
+  }
+  .learning-intro h2 { margin-top: 7px; font-size: clamp(32px, 9.4vw, 51px); }
+  .learning-intro p:not(.tour-tail-label) { margin-top: 9px; font-size: clamp(14px, 3.7vw, 17px); line-height: 1.3; }
+  .learning-intro .tour-tail-actions { margin-top: 11px; gap: 8px 12px; }
+  .learning-intro .tour-tail-actions a:not(.door-button), .learning-catalog { font-size: 13px; }
+  .learning-intro .door-button { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+  .learning-slate-art { grid-row: 1; width: min(81%, 42svh, 320px); }
+  .learning-courses-room { background-position: 70% center; }
+  .learning-courses-copy { align-items: start; }
+  .learning-catalog { margin-top: 10px; }
+  .learning-course-program { padding-inline: 10px; }
+  .learning-course-program a { min-height: 44px; padding-block: 6px; font-size: 14px; }
+  .learning-course-program a small { margin-top: 2px; font-size: 11px; }
+}
+
+@media (max-width: 700px) and (max-height: 650px) {
+  .learning-slate-art { width: min(76%, 30.5svh); }
+  .learning-intro .tour-tail-actions .door-button { min-height: 38px; }
+  .learning-intro .tour-tail-actions a:not(.door-button) { padding-block: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learning-slate { transform: none; }
+}

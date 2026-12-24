@@ -1,0 +1,71 @@
+{
+  "verified_date": "2026-10-15",
+  "purpose": "Prototipo local de rediseño de LatinVM. No publicado en el sitio de producción.",
+  "portfolio_source": "https://www.latinvm.com/trabajos",
+  "evidence": "Los tres videos aparecen incrustados en el portfolio oficial actual de LatinVM. Títulos y canales autores contrastados con oEmbed público de YouTube.",
+  "physical_location_verified": false,
+  "location_note": "La presencia en el portfolio no demuestra que el rodaje ocurriera dentro del estudio físico de LatinVM.",
+  "rights": "Los derechos corresponden a sus titulares. Se conservan créditos y enlaces originales; uso para una propuesta local de rediseño. Confirmar permisos de publicación y reedición antes de un lanzamiento público.",
+  "presentation_limits": "Conservar el encuadre horizontal completo. No presentar los fragmentos como reels verticales originales ni inventar métricas, comentarios o testimonios reales. La interfaz social es ilustrativa.",
+  "preview_format": {
+    "container": "mp4",
+    "codec": "H.264",
+    "width": 960,
+    "height": 540,
+    "aspect_ratio": "16:9",
+    "fps": 24,
+    "duration_seconds": 12,
+    "audio": false,
+    "original_excerpt_seconds": { "start": 180, "end": 192 }
+  },
+  "frame_format": {
+    "container": "jpeg",
+    "width": 1280,
+    "height": 720,
+    "aspect_ratio": "16:9",
+    "original_time_seconds": 183
+  },
+  "verification": {
+    "destination_files_absent_before_copy": true,
+    "copies_identical_to_research_files": true,
+    "all_videos_and_frames_fully_decoded": true,
+    "decode_errors": 0,
+    "source_manifest": "../output/social-media-research/selected-clips.json",
+    "author_metadata": "../output/social-media-research/youtube-oembed.json"
+  },
+  "videos": [
+    {
+      "id": "JCP434ysvgI",
+      "slug": "sin-pauta",
+      "title": "Sin Pauta — Malena Miranda Guarrochena",
+      "original_title": "NUEVOS FORMATOS en marcas y políticos: la era del CREADOR — Malena Miranda Guarrochena",
+      "author": "Lucas Malaspina",
+      "author_url": "https://www.youtube.com/@Lucas_Malaspina",
+      "watch_url": "https://www.youtube.com/watch?v=JCP434ysvgI",
+      "video": { "file": "dist/assets/social-sin-pauta.mp4", "bytes": 616386, "source_file": "../output/social-media-research/sin-pauta-preview.mp4" },
+      "frame": { "file": "dist/assets/social-sin-pauta.jpg", "bytes": 94486, "source_file": "../output/social-media-research/sin-pauta-frame.jpg" }
+    },
+    {
+      "id": "7gKBem19Qy8",
+      "slug": "empresarios",
+      "title": "Empresarios con Impacto",
+      "original_title": "Lo que te trajo hasta acá no te va a llevar a la próxima etapa.",
+      "author": "Empresarios Con Impacto",
+      "author_url": "https://www.youtube.com/@empresariosconimpacto",
+      "watch_url": "https://www.youtube.com/watch?v=7gKBem19Qy8",
+      "video": { "file": "dist/assets/social-empresarios.mp4", "bytes": 612553, "source_file": "../output/social-media-research/empresarios-preview.mp4" },
+      "frame": { "file": "dist/assets/social-empresarios.jpg", "bytes": 130388, "source_file": "../output/social-media-research/empresarios-frame.jpg" }
+    },
+    {
+      "id": "k2Cof7UrPHA",
+      "slug": "freddo",
+      "title": "Discovery Day — Canudas + Freddo",
+      "original_title": "Discovery Day Franquicias Freddo | DD ep6 2026",
+      "author": "Canudas | Consultora de franquicias",
+      "author_url": "https://www.youtube.com/@canudasfranquicias",
+      "watch_url": "https://www.youtube.com/watch?v=k2Cof7UrPHA",
+      "video": { "file": "dist/assets/social-freddo.mp4", "bytes": 433160, "source_file": "../output/social-media-research/freddo-preview.mp4" },
+      "frame": { "file": "dist/assets/social-freddo.jpg", "bytes": 89079, "source_file": "../output/social-media-research/freddo-frame.jpg" }
+    }
+  ]
+}

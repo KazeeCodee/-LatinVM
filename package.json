@@ -1,0 +1,21 @@
+{
+  "name": "latinvm-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs --gestion",
+    "install:gestion": "npm --prefix studioflow ci",
+    "build:gestion": "npm --prefix studioflow run build",
+    "test:gestion": "npm --prefix studioflow test",
+    "build": "node scripts/build.mjs",
+    "check": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

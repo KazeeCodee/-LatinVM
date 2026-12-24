@@ -1,0 +1,13 @@
+.reading { max-width: 1040px; overflow-wrap: anywhere; }
+.reading h1 { font-size: clamp(2.2rem, 5vw, 4.25rem); }
+.reading h2 { font-size: clamp(1.35rem, 2.7vw, 2rem); line-height: 1.1; letter-spacing: -.03em; }
+.reading small { color: var(--door-orange); font-size: .95rem; }
+.reading-list { list-style: none; padding: 0; margin: 28px 0 0; }
+.reading-list li { border-top: 1px solid #ffffff36; }
+.reading-list a { display: grid; gap: 6px; padding: 22px 0; text-decoration: none; }
+.reading-list a:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+.reading-list p { color: #e3dce6; }
+.reading > p, .reading ol { font-size: 1.1rem; margin-top: 22px; line-height: 1.58; }
+.reading ol { padding-left: 1.4em; }
+.reading ol li + li { margin-top: 16px; }
+.reading .door-button { margin-top: 26px; }

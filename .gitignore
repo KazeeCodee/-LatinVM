@@ -1,0 +1,10 @@
+node_modules/
+.env*
+.vercel/
+.local-catalog/
+/dist/
+*.key
+*.p12
+*.pfx
+*.dump
+*.backup
