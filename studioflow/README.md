@@ -48,7 +48,7 @@ Variables operativas:
 - `LATINVM_SITE_URL` para volver desde el ingreso al sitio público de LatinVM
 - `CSP_REPORT_ONLY` (`true` en staging durante el ajuste de la política; `false` en producción)
 - `CRON_SECRET`
-- `REDIS_URL` (obligatorio en producción y para iniciar sesión fuera del modo local)
+- `RATE_LIMIT_STORE=postgres` usa contadores compartidos en Supabase con la migración `20261224184100_rate_limits.sql`. Si se omite en producción, se requiere `REDIS_URL`.
 - `DATABASE_POOL_MAX`
 - `SUPABASE_DB_CA_BASE64` para verificar el certificado de PostgreSQL con la CA de Supabase. Usá el contenido PEM codificado en Base64.
 - `EMAIL_TRANSPORT_MODE` (obligatorio en producción)
@@ -161,7 +161,7 @@ Variables mínimas de Railway para el servicio web:
 - `DATABASE_URL`
 - `APP_URL`
 - `CRON_SECRET`
-- `REDIS_URL` (necesario para iniciar sesión y recuperar contraseñas)
+- `RATE_LIMIT_STORE=postgres` o `REDIS_URL` para el inicio de sesión y la recuperación de contraseñas
 - `EMAIL_TRANSPORT_MODE`
 
 Variables recomendadas:

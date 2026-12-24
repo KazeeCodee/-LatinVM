@@ -26,6 +26,17 @@ describe("envSchema", () => {
     if (!production.success) expect(production.error.issues[0].path).toEqual(["SUPABASE_SERVICE_ROLE_KEY"]);
   });
 
+  it("permite omitir Redis en producción solo al elegir el contador compartido de Postgres", () => {
+    const env = {
+      ...minimumEnv, NODE_ENV: "production", APP_URL: "https://example.org",
+      CRON_SECRET: "test", EMAIL_TRANSPORT_MODE: "log",
+    };
+    expect(envSchema.safeParse({ ...env, RATE_LIMIT_STORE: "postgres" }).success).toBe(true);
+    for (const RATE_LIMIT_STORE of [undefined, "memory", "redis"]) {
+      expect(envSchema.safeParse({ ...env, RATE_LIMIT_STORE }).success).toBe(false);
+    }
+  });
+
   it("exige origen HTTPS y secretos operativos en produccion", () => {
     const result = envSchema.safeParse({
       ...minimumEnv,

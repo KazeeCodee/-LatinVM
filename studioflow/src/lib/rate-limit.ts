@@ -130,9 +130,18 @@ export function createLocalRateLimitStore(maxKeys = 2048): RateLimitStore {
   };
 }
 
-export const appRateLimitStore = isLocalDevelopment() && !process.env.REDIS_URL
-  ? createLocalRateLimitStore()
-  : createRedisRateLimitStore(getRedisClient);
+const postgresStore: RateLimitStore = {
+  async consume(key, windowMs) {
+    const { consumePostgresLimit } = await import("./postgres-rate-limit");
+    return consumePostgresLimit(key, windowMs);
+  },
+};
+
+export const appRateLimitStore = process.env.RATE_LIMIT_STORE === "postgres"
+  ? postgresStore
+  : isLocalDevelopment() && !process.env.REDIS_URL && !process.env.RATE_LIMIT_STORE
+    ? createLocalRateLimitStore()
+    : createRedisRateLimitStore(getRedisClient);
 
 export async function consumeRateLimit({
   failureMode,

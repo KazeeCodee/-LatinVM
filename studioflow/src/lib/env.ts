@@ -20,6 +20,7 @@ export const envSchema = z
     DATABASE_URL: z.string().min(1),
     APP_URL: z.url().optional(),
     CRON_SECRET: z.string().min(1).optional(),
+    RATE_LIMIT_STORE: z.enum(["redis", "postgres"]).optional(),
     REDIS_URL: redisUrlSchema.optional(),
     EMAIL_TRANSPORT_MODE: z.enum(["log", "resend"]).optional(),
     EMAIL_FROM: z.string().min(1).optional(),
@@ -53,6 +54,7 @@ export const envSchema = z
       "REDIS_URL",
       "EMAIL_TRANSPORT_MODE",
     ] as const) {
+      if (key === "REDIS_URL" && env.RATE_LIMIT_STORE === "postgres") continue;
       if (!env[key]) {
         context.addIssue({
           code: "custom",
@@ -92,6 +94,7 @@ export function getEnv() {
     DATABASE_URL: process.env.DATABASE_URL,
     APP_URL: process.env.APP_URL,
     CRON_SECRET: process.env.CRON_SECRET,
+    RATE_LIMIT_STORE: process.env.RATE_LIMIT_STORE,
     REDIS_URL: process.env.REDIS_URL,
     EMAIL_TRANSPORT_MODE: process.env.EMAIL_TRANSPORT_MODE,
     EMAIL_FROM: process.env.EMAIL_FROM,
