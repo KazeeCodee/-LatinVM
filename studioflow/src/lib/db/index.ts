@@ -6,9 +6,9 @@ import { getEnv } from "@/lib/env";
 import { isLocalDevelopment } from "@/lib/local-development";
 import { databaseTlsOptions } from "./tls.mjs";
 
-// Next can reload server modules independently. Reuse the development
-// pool across route bundles, but always bind Drizzle to the current schema.
-const development = globalThis as typeof globalThis & {
+// Share a small pool across route bundles in the same server process.
+// Bind Drizzle to the current schema even when Next reloads a module.
+const pools = globalThis as typeof globalThis & {
   studioFlowPool?: { url: string; client: postgres.Sql };
 };
 let client: postgres.Sql | null = null;
@@ -27,25 +27,32 @@ export function getDatabasePoolMax() {
   return process.env.NODE_ENV === "production" ? 5 : 3;
 }
 
+export function serverPoolOptions() {
+  if (process.env.VERCEL === "1") {
+    return { idle_timeout: 4, connect_timeout: 8, max_lifetime: 90 };
+  }
+  return isLocalDevelopment() ? { connect_timeout: 5 } : {};
+}
+
 function getClient() {
   if (client) {
     return client;
   }
 
   const { DATABASE_URL } = getEnv();
-  const dev = process.env.NODE_ENV === "development";
-  if (dev && development.studioFlowPool?.url === DATABASE_URL) {
-    client = development.studioFlowPool.client;
+  const shared = process.env.NODE_ENV === "development" || process.env.VERCEL === "1";
+  if (shared && pools.studioFlowPool?.url === DATABASE_URL) {
+    client = pools.studioFlowPool.client;
     return client;
   }
   client = postgres(DATABASE_URL, {
     max: getDatabasePoolMax(),
     prepare: false,
     ...databaseTlsOptions(DATABASE_URL),
-    ...(isLocalDevelopment() ? { connect_timeout: 5 } : {}),
+    ...serverPoolOptions(),
   });
 
-  if (dev) development.studioFlowPool = { url: DATABASE_URL, client };
+  if (shared) pools.studioFlowPool = { url: DATABASE_URL, client };
   return client;
 }
 

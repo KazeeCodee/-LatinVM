@@ -176,7 +176,7 @@ export function SidebarNav({ role, permissions, onNavigate, compact }: SidebarNa
               <NavLink
                 key={item.href}
                 href={item.href}
-                {...(NavLink === Link ? { onNavigate } : {})}
+                {...(NavLink === Link ? { onNavigate, prefetch: false } : {})}
                 title={compact ? item.label : undefined}
                 className={cn(
                   "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors lg:min-h-10",

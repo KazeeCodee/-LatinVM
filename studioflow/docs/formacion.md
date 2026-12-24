@@ -34,3 +34,5 @@ Las personas con plan vigente que cubra la fecha de inicio obtienen el lugar al 
 Aplicar la migración `20261224193200_academy.sql` después de las migraciones anteriores en Supabase antes de desplegar la gestión. Las siete tablas de formación están en el esquema privado. La aplicación usa la conexión PostgreSQL del servidor. Supabase Auth conserva una única cuenta por correo.
 
 El contenido educativo se carga desde Formación y es independiente de las fichas públicas de cursos. Los videos siguen alojados en YouTube. Usar enlaces propios o con autorización y comprobar que la inserción esté habilitada.
+
+En Vercel, configurar `DATABASE_URL` con el pooler de Supabase en modo sesión (puerto 5432) y `DATABASE_POOL_MAX=1`. Esto permite las consultas concurrentes del controlador Postgres.js. La [guía de conexión de Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres) detalla las limitaciones de la conexión en modo transacción.

@@ -1,6 +1,6 @@
 import { rootCertificates } from "node:tls";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getDatabasePoolMax } from "@/lib/db";
+import { getDatabasePoolMax, serverPoolOptions } from "@/lib/db";
 import { databaseTlsOptions } from "./tls.mjs";
 
 afterEach(() => {
@@ -30,6 +30,13 @@ describe("databaseTlsOptions", () => {
 });
 
 describe("getDatabasePoolMax", () => {
+  it("libera las sesiones inactivas del servidor de Vercel", () => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("DATABASE_POOL_MAX", "1");
+    expect(getDatabasePoolMax()).toBe(1);
+    expect(serverPoolOptions()).toEqual({ idle_timeout: 4, connect_timeout: 8, max_lifetime: 90 });
+  });
+
   it("permite lecturas paralelas en desarrollo y descarta límites fraccionarios", () => {
     vi.stubEnv("NODE_ENV", "development");
     for (const value of ["", "1.5", "-1", "NaN"]) {
