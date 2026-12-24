@@ -1,11 +1,14 @@
 # LatinVM · Gestión del estudio
 
+La [guía de Formación](docs/formacion.md) explica cómo habilitar estudiantes, publicar clases y cuestionarios, corregir entregas y gestionar pasantías.
+
 Esta copia de StudioFlow se mantiene dentro del [proyecto web de LatinVM](../README.md). Usá credenciales, usuarios, almacenamiento y base de datos propios de LatinVM. Los comandos de esta guía se ejecutan desde `studioflow/`. Los archivos de `.github/workflows/` se conservan como referencia de la aplicación original y no se ejecutan desde esta subcarpeta.
 
-Plataforma operativa para estudios audiovisuales con dos superficies dentro de la misma app:
+La aplicación tiene tres áreas de acceso.
 
 - panel administrativo para staff
 - portal de autogestión para miembros
+- aula virtual para estudiantes
 
 StudioFlow cubre reservas sin solapamientos, control de cupos, planes, renovaciones manuales, alertas operativas, espacios y [gestión de personal, permisos y jornadas](docs/personal.md).
 

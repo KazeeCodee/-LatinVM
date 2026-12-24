@@ -7,7 +7,7 @@ import {
 import { updateSession } from "@/lib/supabase/proxy";
 import { needsLocalSetup } from "@/lib/local-development";
 
-const protectedPrefixes = ["/admin", "/member"];
+const protectedPrefixes = ["/admin", "/member", "/estudiante"];
 
 function isProtectedPath(pathname: string) {
   return protectedPrefixes.some(

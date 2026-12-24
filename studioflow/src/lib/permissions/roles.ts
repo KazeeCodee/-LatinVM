@@ -18,6 +18,7 @@ export function canAccessMemberPortal(role: AppRole) {
 }
 
 export function getDefaultRouteForRole(role: AppRole, permissions?: readonly string[] | null) {
+  if (role === "student") return "/estudiante";
   if (role === "collaborator" && !permissions?.includes("dashboard")) return "/admin/bookings";
   return isStaffRole(role) ? "/admin" : "/member";
 }

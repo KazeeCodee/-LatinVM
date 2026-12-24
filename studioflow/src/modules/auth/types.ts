@@ -6,6 +6,7 @@ export const appRoles = [
   "operator",
   "collaborator",
   "member",
+  "student",
 ] as const;
 
 export type AppRole = (typeof appRoles)[number];

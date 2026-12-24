@@ -1,0 +1,44 @@
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { AppShell } from "@/components/layout/app-shell";
+import { academyUser, student } from "@/modules/academy/queries";
+import { Notice } from "@/modules/academy/ui";
+import { Classroom, StudentProfile, Opportunities } from "@/modules/academy/student";
+
+export const metadata = { title: "Aula virtual" };
+
+export default async function StudentPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ ruta?: string[] }>;
+  searchParams: Promise<{ ok?: string; mes?: string }>;
+}) {
+  const profile = await academyUser(false);
+  const person = await student(profile.id);
+  const { ruta = [] } = await params;
+  const { ok, mes } = await searchParams;
+  const [area, id, lesson] = ruta;
+  if (
+    ruta.length > 3 ||
+    (area !== "cursos" && id) ||
+    ruta.slice(1).some((key) => !z.uuid().safeParse(key).success)
+  )
+    notFound();
+  return (
+    <AppShell role="student" user={{ name: person.name, email: person.email }}>
+      <div className="space-y-5 [overflow-wrap:anywhere]">
+        <Notice ok={typeof ok === "string" ? ok : undefined} />
+        {area === "perfil" ? (
+          <StudentProfile person={person} />
+        ) : area === "pasantias" ? (
+          <Opportunities person={person} />
+        ) : !area || area === "cursos" || area === "agenda" ? (
+          <Classroom person={person} area={area} id={id} lessonId={lesson} month={mes} />
+        ) : (
+          notFound()
+        )}
+      </div>
+    </AppShell>
+  );
+}

@@ -4,6 +4,7 @@ const internalPathPrefixes = [
   "/forgot-password",
   "/login",
   "/member",
+  "/estudiante",
   "/reset-password",
 ] as const;
 

@@ -28,6 +28,10 @@ export function canManageWebsite(role: AppRole) {
   return role === "super_admin";
 }
 
+export function canManageAcademy(role: AppRole) {
+  return configManagerRoles.includes(role);
+}
+
 export function canManagePlans(user: Principal) {
   return hasAbility(user, "plans");
 }

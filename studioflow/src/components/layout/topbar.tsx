@@ -28,6 +28,8 @@ function getRoleLabel(role: AppRole) {
       return "Operador";
     case "member":
       return "Miembro";
+    case "student":
+      return "Estudiante";
     default:
       return "Staff";
   }
@@ -51,7 +53,9 @@ export function Topbar({
   return (
     <header className="z-10 flex h-14 shrink-0 items-center justify-between gap-1 border-b bg-card px-2 sm:h-16 sm:gap-4 sm:px-6 xl:px-8">
       <MobileNav role={role} permissions={permissions} />
-      <BookingSearch role={role} />
+      {role === "student" ? (
+        <span className="text-sm font-semibold text-muted-foreground">Aula virtual</span>
+      ) : <BookingSearch role={role} />}
 
       {/* Right actions */}
       <div className="flex items-center gap-2">

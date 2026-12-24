@@ -1,0 +1,85 @@
+import { sql } from "drizzle-orm";
+import { z } from "zod";
+import { getDb } from "@/lib/db";
+import type { AuthenticatedProfile } from "@/modules/auth/types";
+import { check, mark, portal, type Question } from "./domain";
+import { audit, type Transaction } from "./transactions";
+
+async function reserve(tx: Transaction, student: string, key: string, cancel: boolean) {
+  // Order student and vacancy locks consistently. Check counts after waiting for the lock.
+  const [place] = await tx.execute<{
+    capacity: number;
+    published: boolean;
+    future: boolean;
+    valid: boolean;
+  }>(sql`
+    select i.capacity,i.published,i.starts_at>now() as future,
+      (i.starts_at at time zone 'America/Argentina/Buenos_Aires')::date between s.starts_on and coalesce(s.ends_on,'infinity'::date) as valid
+    from private.internships i cross join private.students s where i.id=${key} and s.id=${student} for update of i`);
+  check(place?.future, "Esta pasantía ya comenzó o no está disponible.");
+  if (cancel) {
+    const [removed] = await tx.execute(
+      sql`delete from private.placements where student_id=${student} and internship_id=${key} returning student_id`,
+    );
+    check(removed, "La inscripción ya se canceló.");
+    return;
+  }
+  check(place.published && place.valid, "La convocatoria cerró o está fuera de la vigencia de tu plan.");
+  const [used] = await tx.execute<{ count: number }>(
+    sql`select count(*)::int as count from private.placements where internship_id=${key}`,
+  );
+  check(used.count < place.capacity, "Se ocupó el último lugar. Elegí otra pasantía.");
+  const [overlap] = await tx.execute(sql`select r.internship_id from private.placements r
+    join private.internships a on r.internship_id=a.id join private.internships b on b.id=${key}
+    where r.student_id=${student} and a.starts_at<b.ends_at and b.starts_at<a.ends_at limit 1`);
+  check(!overlap, "Ya tenés una pasantía confirmada en ese horario.");
+  await tx.execute(sql`insert into private.placements(internship_id,student_id) values(${key},${student})`);
+}
+
+export async function participate(action: string, form: FormData, actor: AuthenticatedProfile) {
+  const student = actor.id;
+  return getDb().transaction(async (tx) => {
+    const [person] = await tx.execute<{ valid: boolean }>(sql`select
+      (now() at time zone 'America/Argentina/Buenos_Aires')::date between s.starts_on and coalesce(s.ends_on,'infinity'::date) as valid
+      from private.students s join public.profiles p on s.id=p.id
+      where s.id=${student} and p.role='student' and p.status='active' for update of p,s`);
+    check(person, "Tu cuenta no está disponible.");
+    if (action === "profile") {
+      const phone = z.string().trim().max(40).parse(form.get("phone"));
+      const name = z.string().trim().min(2).max(140).parse(form.get("name"));
+      await tx.execute(
+        sql`update public.profiles set phone=${phone || null},full_name=${name},updated_at=now() where id=${student}`,
+      );
+      await audit(tx, actor, "student.profile", student);
+      return portal + "/perfil";
+    }
+    check(person.valid || action === "cancel", "Necesitás un plan vigente.");
+    const key = z.uuid().parse(form.get("id"));
+    if (action === "apply" || action === "cancel") {
+      await reserve(tx, student, key, action === "cancel");
+      await audit(tx, actor, action === "apply" ? "internship.joined" : "internship.cancelled", key);
+      return portal + "/pasantias";
+    }
+    check(action === "submit", "Acción no disponible.");
+    const [lesson] = await tx.execute<{ questions: Question[]; course_id: string; revision: string }>(sql`
+      select l.questions,l.course_id,l.revision from private.lessons l join private.courses c on c.id=l.course_id
+      join private.students s on s.id=${student} where l.id=${key} and l.published and c.published
+      and (l.available_at is null or l.available_at<=now())
+      and (s.all_courses or exists(select 1 from private.enrollments e where e.student_id=s.id and e.course_id=c.id))
+      for share of l,c`);
+    check(lesson, "Esta clase no está disponible para tu cuenta.");
+    check(lesson.revision === form.get("revision"), "La clase cambió. Recargá antes de entregar.");
+    const result = mark(
+      lesson.questions,
+      lesson.questions.map((_, i) => String(form.get("answer" + i) ?? "")),
+    );
+    const [created] = await tx.execute<{
+      id: string;
+    }>(sql`insert into private.submissions(student_id,lesson_id,answers,score,maximum)
+      values(${student},${key},${JSON.stringify(result.answers)}::jsonb,${result.score},${result.maximum})
+      on conflict do nothing returning id`);
+    check(created, "Ya entregaste esta clase. Actualizá para ver el resultado.");
+    await audit(tx, actor, "submission.sent", created.id);
+    return portal + "/cursos/" + lesson.course_id + "/" + key;
+  });
+}

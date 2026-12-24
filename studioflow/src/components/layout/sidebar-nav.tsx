@@ -4,6 +4,11 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  BookOpen,
+  BriefcaseBusiness,
+  GraduationCap,
+  ListChecks,
+  UserRound,
   ContactRound,
   CreditCard,
   Globe,
@@ -17,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   canManagePersonnel,
+  canManageAcademy,
   canManageWebsite,
   hasAbility,
   type StaffAccess,
@@ -64,6 +70,15 @@ const adminGroups: NavGroup[] = [
     ],
   },
   {
+    label: "Formación",
+    items: [
+      { href: "/admin/formacion/cursos", label: "Cursos", icon: BookOpen },
+      { href: "/admin/formacion/estudiantes", label: "Estudiantes", icon: GraduationCap },
+      { href: "/admin/formacion/correcciones", label: "Correcciones", icon: ListChecks },
+      { href: "/admin/formacion/pasantias", label: "Pasantías", icon: BriefcaseBusiness },
+    ],
+  },
+  {
     label: "Sistema",
     items: [
       { href: "/admin/personal", label: "Personal", icon: ContactRound },
@@ -71,6 +86,16 @@ const adminGroups: NavGroup[] = [
       { href: "/admin/settings", label: "Configuración", icon: Settings },
     ],
   },
+];
+
+const studentGroups: NavGroup[] = [
+  { items: [
+    { href: "/estudiante", label: "Inicio", icon: LayoutDashboard, exact: true },
+    { href: "/estudiante/cursos", label: "Mis cursos", icon: BookOpen },
+    { href: "/estudiante/agenda", label: "Agenda", icon: CalendarDays },
+    { href: "/estudiante/pasantias", label: "Pasantías", icon: BriefcaseBusiness },
+    { href: "/estudiante/perfil", label: "Mi perfil", icon: UserRound },
+  ] },
 ];
 
 const memberGroups: NavGroup[] = [
@@ -91,6 +116,7 @@ function filterAdminItems(groups: NavGroup[], access: StaffAccess): NavGroup[] {
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => {
+        if (item.href.startsWith("/admin/formacion/")) return canManageAcademy(role);
         if (item.href === "/admin/members") return canManageMembers(access);
         if (item.href === "/admin/plans") return canManagePlans(access);
         if (item.href === "/admin/spaces") return canManageSpaces(access);
@@ -130,7 +156,8 @@ function NavIcon({ item }: { item: NavItem }) {
 
 export function SidebarNav({ role, permissions, onNavigate, compact }: SidebarNavProps) {
   const pathname = usePathname() ?? "";
-  const groups = role === "member" ? memberGroups : filterAdminItems(adminGroups, { role, permissions });
+  const groups = role === "student" ? studentGroups
+    : role === "member" ? memberGroups : filterAdminItems(adminGroups, { role, permissions });
 
   return (
     <nav aria-label="Principal" className={compact ? "space-y-2" : "space-y-4"}>
