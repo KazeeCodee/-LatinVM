@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
+  Compass,
   LockKeyhole,
   MapPin,
   Play,
@@ -24,14 +25,37 @@ import {
   type Submission,
   type Internship,
 } from "./domain";
-import { courses, lessons, submissions, internships, planLabel } from "./queries";
+import { catalogCourses, courses, lessons, submissions, internships, planLabel } from "./queries";
+import { Catalog } from "./catalog";
 import { Form } from "./form";
 import { Empty, Field, Notes, Row, Tag, Title, grid, list, panel, small, split } from "./ui";
 import { LessonVideo } from "./lesson-video";
 import { Agenda, AgendaList, events } from "./agenda";
 
-const catalog = portal + "/cursos";
-const coursePath = (l: Lesson) => catalog + "/" + l.course_id + "/" + l.id;
+const myCourses = portal + "/cursos";
+const coursePath = (l: Lesson) => myCourses + "/" + l.course_id + "/" + l.id;
+
+function ExploreLink({ primary = false }: { primary?: boolean }) {
+  return (
+    <Button asChild variant={primary ? "default" : "outline"}>
+      <Link href={portal + "/explorar"}>
+        <Compass /> Explorar cursos
+      </Link>
+    </Button>
+  );
+}
+
+function FirstCourse() {
+  return (
+    <section className={panel + " space-y-4 border-primary/20 bg-gradient-to-br from-card to-primary/5"}>
+      <h2 className="text-xl font-semibold tracking-tight">Elegí tu primer curso</h2>
+      <p className={small}>
+        Explorá los cursos de tu plan. Cuando te inscribas, vas a ver acá tus clases y tu avance.
+      </p>
+      <ExploreLink primary />
+    </section>
+  );
+}
 function Plan({ person }: { person: Student }) {
   return (
     <div className={panel + " space-y-2"}>
@@ -203,14 +227,14 @@ function CourseCards({
   classes: Lesson[];
   done: Map<string, Submission>;
 }) {
-  return items.length ? (
+  return (
     <div className={grid}>
       {items.map((c) => {
         const rows = classes.filter((l) => l.course_id === c.id);
         return (
           <Link
             key={c.id}
-            href={catalog + "/" + c.id}
+            href={myCourses + "/" + c.id}
             className={panel + " flex flex-col gap-2 transition-colors hover:border-primary/60"}
           >
             <div className="mb-2 flex items-center justify-between text-primary">
@@ -224,10 +248,6 @@ function CourseCards({
         );
       })}
     </div>
-  ) : (
-    <Empty title="No hay cursos disponibles">
-      Cuando el estudio publique tus cursos, vas a encontrarlos acá.
-    </Empty>
   );
 }
 
@@ -371,6 +391,25 @@ export async function Classroom({
         <Plan person={person} />
       </>
     );
+  if (area === "explorar") {
+    const available = await catalogCourses(person);
+    return (
+      <>
+        <Title
+          title="Explorar cursos"
+          subtitle="Elegí los cursos de tu plan. Al inscribirte, se suman a Mis cursos."
+          actions={
+            <Button variant="outline" asChild>
+              <Link href={myCourses}>
+                <BookOpen /> Mis cursos
+              </Link>
+            </Button>
+          }
+        />
+        <Catalog items={available} />
+      </>
+    );
+  }
   const [items, classes, results, jobs] = await Promise.all([
     courses(person),
     lessons(person, id),
@@ -387,7 +426,7 @@ export async function Classroom({
     if (!lessonId)
       return (
         <>
-          <Title title={course.title} subtitle={course.summary} back={[catalog, "Mis cursos"]} />
+          <Title title={course.title} subtitle={course.summary} back={[myCourses, "Mis cursos"]} />
           <div className={split}>
             <LessonList items={rows} done={done} />
             <div className={panel}>
@@ -402,7 +441,7 @@ export async function Classroom({
     const next = rows.slice(rows.indexOf(lesson) + 1).find((l) => l.unlocked);
     return (
       <>
-        <Title title={lesson.title} back={[catalog + "/" + id, course.title]} />
+        <Title title={lesson.title} back={[myCourses + "/" + id, course.title]} />
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0 space-y-5">
             <LessonVideo
@@ -434,8 +473,8 @@ export async function Classroom({
   if (area === "cursos")
     return (
       <>
-        <Title title="Mis cursos" subtitle={person.plan} />
-        {cards}
+        <Title title="Mis cursos" subtitle={person.plan} actions={items.length ? <ExploreLink /> : undefined} />
+        {items.length ? cards : <FirstCourse />}
       </>
     );
   const next = classes.find((l) => l.unlocked && !done.has(l.id));
@@ -447,25 +486,36 @@ export async function Classroom({
         subtitle={person.plan + (person.end ? " · Hasta " + dateLabel(person.end) : "")}
       />
       <div className={split}>
-        <section className={panel + " space-y-4 border-primary/20 bg-gradient-to-br from-card to-primary/5"}>
-          <div className="flex items-center gap-2 text-sm font-medium text-primary">
-            <PlayCircle size={19} />
-            {next ? "Próxima clase" : "Tu avance"}
-          </div>
-          <h2 className="text-2xl font-semibold tracking-tight">
-            {next?.title ?? (classes.length ? "Estás al día" : "Bienvenido al aula")}
-          </h2>
-          {next && <p className={small}>{items.find((c) => c.id === next.course_id)?.title}</p>}
-          <Progress total={classes.length} done={classes.filter((l) => done.has(l.id)).length} />
-          {next && (
-            <Button asChild>
-              <Link href={coursePath(next)}>
-                <Play />
-                Ir a la clase
-              </Link>
-            </Button>
-          )}
-        </section>
+        {!items.length ? (
+          <FirstCourse />
+        ) : (
+          <section className={panel + " space-y-4 border-primary/20 bg-gradient-to-br from-card to-primary/5"}>
+            <div className="flex items-center gap-2 text-sm font-medium text-primary">
+              <PlayCircle size={19} />
+              {next ? "Próxima clase" : "Tu avance"}
+            </div>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {next?.title ??
+                (!classes.length
+                  ? "Pronto vas a tener clases"
+                  : classes.every((l) => done.has(l.id))
+                    ? "Estás al día"
+                    : "Hay clases programadas")}
+            </h2>
+            {next && <p className={small}>{items.find((c) => c.id === next.course_id)?.title}</p>}
+            {classes.length > 0 && (
+              <Progress total={classes.length} done={classes.filter((l) => done.has(l.id)).length} />
+            )}
+            {next && (
+              <Button asChild>
+                <Link href={coursePath(next)}>
+                  <Play />
+                  Ir a la clase
+                </Link>
+              </Button>
+            )}
+          </section>
+        )}
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 font-semibold">
@@ -479,8 +529,15 @@ export async function Classroom({
           <AgendaList items={upcoming} />
         </section>
       </div>
-      <h2 className="text-lg font-semibold">Mis cursos</h2>
-      {cards}
+      {items.length > 0 && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">Mis cursos</h2>
+            <ExploreLink />
+          </div>
+          {cards}
+        </>
+      )}
     </>
   );
 }

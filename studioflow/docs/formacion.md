@@ -13,9 +13,15 @@
 
 En [Estudiantes](https://latinvm-gestion.vercel.app/admin/formacion/estudiantes), usá **Nuevo estudiante**. Cada cuenta tiene un solo rol. Completá los datos, la contraseña inicial, el nombre del plan y su vigencia. Si no indicás un vencimiento, el acceso continúa hasta que lo cambies. El último día está incluido.
 
-Elegí entre todos los cursos publicados, también los futuros, y una selección individual. El equipo entrega los datos de acceso por un canal privado. Se pueden actualizar las asignaciones, extender el plan o suspender la cuenta desde la ficha del estudiante.
+En **Cursos incluidos en el plan**, dejá **Todos los cursos publicados** para incluir también los que publiques más adelante, o elegí una selección individual. El equipo entrega los datos de acceso por un canal privado. En la ficha del estudiante podés ver **Cursos elegidos** con la fecha de cada inscripción, modificar el plan o suspender la cuenta.
 
-El [aula](https://latinvm-gestion.vercel.app/estudiante) incluye **Inicio**, **Mis cursos**, **Agenda**, **Pasantías** y **Mi perfil**. El progreso cuenta las clases entregadas, incluidas las que esperan corrección. Un plan vencido conserva el perfil, el historial y las pasantías confirmadas. Una cuenta suspendida pierde el acceso.
+## Elegir cursos en el aula
+
+1. Con una cuenta de estudiante, entrá en [Explorar cursos](https://latinvm-gestion.vercel.app/estudiante/explorar). Ahí aparecen todos los cursos publicados que incluye tu plan. Podés buscar por curso o tema y abrir **Ver temario** para consultar las clases y las fechas de apertura.
+2. Tocá **Inscribirme** en cada curso que te interese. La inscripción es inmediata y se abre el curso. Si una clase tiene fecha de apertura, la vas a poder ver a partir de ese momento.
+3. Volvé desde [Mis cursos](https://latinvm-gestion.vercel.app/estudiante/cursos) o **Ir al curso**. En **Inicio** y **Agenda** aparecen las clases de los cursos que elegiste. El progreso cuenta las clases entregadas, incluidas las que esperan corrección.
+
+Si el curso deja de estar publicado o el plan deja de incluirlo, se conservan la inscripción y el avance. Al recuperar el acceso, vuelve a aparecer en **Mis cursos**. Un plan vencido conserva el perfil, el historial y las pasantías confirmadas. Una cuenta suspendida pierde el acceso.
 
 ## Corregir y dar otra oportunidad
 
@@ -31,7 +37,7 @@ Las personas con plan vigente que cubra la fecha de inicio obtienen el lugar al 
 
 ## Instalación
 
-Aplicar la migración `20261224193200_academy.sql` después de las migraciones anteriores en Supabase antes de desplegar la gestión. Las siete tablas de formación están en el esquema privado. La aplicación usa la conexión PostgreSQL del servidor. Supabase Auth conserva una única cuenta por correo.
+Antes de desplegar la gestión, aplicar las migraciones de Supabase en orden, incluidas `20261224193200_academy.sql` y `20261224233000_course_subscriptions.sql`. La segunda conserva en **Mis cursos** aquellos que ya tengan entregas. Las tablas de formación están en el esquema privado. La aplicación usa la conexión PostgreSQL del servidor. Supabase Auth conserva una única cuenta por correo.
 
 El contenido educativo se carga desde Formación y es independiente de las fichas públicas de cursos. Los videos siguen alojados en YouTube. Usar enlaces propios o con autorización y comprobar que la inserción esté habilitada.
 

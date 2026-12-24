@@ -209,16 +209,20 @@ export function AccessSelector({
   return (
     <div className="space-y-3">
       <label className="grid gap-2 text-sm font-medium">
-        Acceso a cursos
+        Cursos incluidos en el plan
         <NativeSelect
           name="access"
           value={specific ? "selected" : "all"}
           onChange={(e) => setSpecific(e.target.value === "selected")}
         >
           <option value="all">Todos los cursos publicados</option>
-          <option value="selected">Solo los cursos que elija</option>
+          <option value="selected">Solo los cursos seleccionados abajo</option>
         </NativeSelect>
       </label>
+      <p className="text-sm text-muted-foreground">
+        El estudiante elige en cuáles inscribirse desde Explorar cursos. Cambiar el plan conserva sus
+        inscripciones y su avance.
+      </p>
       <div hidden={!specific} className="max-h-64 overflow-y-auto rounded-lg border px-3 py-2">
         {courses.map((c) => (
           <label key={c.id} className="flex items-center gap-2 py-2 text-sm">

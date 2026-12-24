@@ -105,6 +105,10 @@ export type Student = {
   all_courses: boolean;
 };
 export type Course = { id: string; title: string; summary: string; published: boolean };
+export type CatalogCourse = Pick<Course, "id" | "title" | "summary"> & {
+  subscribed: boolean;
+  syllabus: { title: string; opens: string | null }[];
+};
 export type Lesson = {
   id: string;
   course_id: string;

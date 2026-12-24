@@ -28,6 +28,7 @@ import {
   students,
   student,
   assignments,
+  subscriptions,
   internships,
   placements,
   submissions,
@@ -47,7 +48,9 @@ function CourseForm({ course }: { course?: Course }) {
       <Field label="Nombre del curso" name="title" defaultValue={course?.title} />
       <Notes label="Descripción" value={course?.summary} />
       <Publish value={course?.published} label="Publicar curso" />
-      <p className={small}>Solo se muestran los cursos publicados y sus clases publicadas.</p>
+      <p className={small}>
+        Al publicarlo, los estudiantes que lo tengan en su plan van a poder inscribirse desde Explorar cursos.
+      </p>
     </Form>
   );
 }
@@ -299,11 +302,12 @@ export async function AdminStudents({ id, query }: { id?: string; query: string 
     );
   }
   const current = id !== "nuevo";
-  const [person, items, selected, results] = await Promise.all([
+  const [person, items, selected, results, subscribed] = await Promise.all([
     current ? student(id) : undefined,
     courses(),
     current ? assignments(id) : [],
     current ? submissions(id) : [],
+    current ? subscriptions(id) : [],
   ]);
   return (
     <>
@@ -312,6 +316,22 @@ export async function AdminStudents({ id, query }: { id?: string; query: string 
         <StudentForm person={person} items={items} selected={selected} />
         {current && (
           <section className="space-y-3">
+            <h2 className="font-semibold">Cursos elegidos</h2>
+            {subscribed.length ? (
+              <div className={list}>
+                {subscribed.map((c) => (
+                  <Row
+                    key={c.id}
+                    href={catalog + "/" + c.id}
+                    title={c.title}
+                    detail={"Inscripción · " + dateLabel(c.since)}
+                    badge={!c.available && <Tag>Sin acceso actual</Tag>}
+                  />
+                ))}
+              </div>
+            ) : (
+              <Empty title="Todavía no se inscribió en cursos" />
+            )}
             <h2 className="font-semibold">Entregas y resultados</h2>
             {results.length ? <ReviewList items={results} personal /> : <Empty title="Sin entregas" />}
           </section>

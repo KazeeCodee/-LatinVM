@@ -4,6 +4,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  Compass,
   BookOpen,
   BriefcaseBusiness,
   GraduationCap,
@@ -92,6 +93,7 @@ const studentGroups: NavGroup[] = [
   { items: [
     { href: "/estudiante", label: "Inicio", icon: LayoutDashboard, exact: true },
     { href: "/estudiante/cursos", label: "Mis cursos", icon: BookOpen },
+    { href: "/estudiante/explorar", label: "Explorar cursos", icon: Compass },
     { href: "/estudiante/agenda", label: "Agenda", icon: CalendarDays },
     { href: "/estudiante/pasantias", label: "Pasantías", icon: BriefcaseBusiness },
     { href: "/estudiante/perfil", label: "Mi perfil", icon: UserRound },

@@ -10,7 +10,7 @@ import { participate } from "./participate";
 
 export async function saveAcademy(form: FormData) {
   const action = String(form.get("action"));
-  const admin = !["apply", "cancel", "submit", "profile"].includes(action);
+  const admin = !["apply", "cancel", "submit", "profile", "subscribe"].includes(action);
   const actor = await academyUser(admin);
   let path;
   try {

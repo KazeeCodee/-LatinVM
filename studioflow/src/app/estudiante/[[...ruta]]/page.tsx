@@ -33,7 +33,7 @@ export default async function StudentPage({
           <StudentProfile person={person} />
         ) : area === "pasantias" ? (
           <Opportunities person={person} />
-        ) : !area || area === "cursos" || area === "agenda" ? (
+        ) : !area || area === "cursos" || area === "agenda" || area === "explorar" ? (
           <Classroom person={person} area={area} id={id} lessonId={lesson} month={mes} />
         ) : (
           notFound()

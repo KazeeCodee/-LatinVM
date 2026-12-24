@@ -165,6 +165,7 @@ const messages: Record<string, string> = {
   grade: "La nota ya está disponible para el estudiante.",
   retry: "Nuevo intento habilitado.",
   submit: "Clase registrada.",
+  subscribe: "¡Ya estás inscripto! Podés volver a este curso desde Mis cursos.",
   profile: "Datos actualizados.",
   apply: "Tu lugar está confirmado. Lo vas a ver en tu agenda.",
   cancel: "Cancelaste tu inscripción y liberaste el cupo.",

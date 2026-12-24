@@ -3,10 +3,12 @@ import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { canManageAcademy, getDefaultRouteForRole } from "@/lib/permissions/guards";
 import { requireAuthenticatedContext } from "@/modules/auth/queries";
+import { activePlan, canStudy, inCatalog, subscribed } from "./access";
 import {
   today,
   type Student,
   type Course,
+  type CatalogCourse,
   type Lesson,
   type Submission,
   type Internship,
@@ -25,8 +27,7 @@ const localTime = (field: SQL) =>
   sql`to_char(${field} at time zone 'America/Argentina/Buenos_Aires','YYYY-MM-DD"T"HH24:MI')`;
 const studentCols = sql`p.id,p.full_name as name,p.email,p.phone,p.status,s.plan,
   to_char(s.starts_on,'YYYY-MM-DD') as start,to_char(s.ends_on,'YYYY-MM-DD') as end,s.all_courses,
-  (p.status='active' and (now() at time zone 'America/Argentina/Buenos_Aires')::date
-    between s.starts_on and coalesce(s.ends_on,'infinity'::date)) as active`;
+  (${activePlan}) as active`;
 
 export async function students(id?: string) {
   return getDb().execute<Student>(sql`select ${studentCols} from private.students s
@@ -44,11 +45,25 @@ export async function assignments(id: string) {
   );
   return rows.map((r) => r.course_id);
 }
-const scope = (person?: Student) =>
-  !person
-    ? sql`true`
-    : sql`c.published and ${person.active}::boolean and
-  (${person.all_courses}::boolean or exists (select 1 from private.enrollments e where e.student_id=${person.id} and e.course_id=c.id))`;
+const scope = (person?: Student) => (person ? canStudy(person.id) : sql`true`);
+
+export function catalogCourses(person: Student) {
+  return getDb().execute<CatalogCourse>(sql`select c.id,c.title,c.summary,
+    ${subscribed(person.id)} as subscribed,
+    coalesce((select jsonb_agg(jsonb_build_object('title',l.title,
+      'opens',case when l.available_at>now() then ${localTime(sql`l.available_at`)} end)
+      order by l.position,l.created_at)
+      from private.lessons l where l.course_id=c.id and l.published), '[]'::jsonb) as syllabus
+    from private.courses c where ${inCatalog(person.id)}
+    order by subscribed,c.created_at desc,c.id`);
+}
+
+export function subscriptions(studentId: string) {
+  return getDb().execute<{ id: string; title: string; since: string; available: boolean }>(sql`
+    select c.id,c.title,${localTime(sql`cs.subscribed_at`)} as since, (${inCatalog(studentId)}) as available
+    from private.course_subscriptions cs join private.courses c on c.id=cs.course_id
+    where cs.student_id=${studentId} order by cs.subscribed_at desc`);
+}
 
 export function courses(person?: Student) {
   return getDb().execute<Course>(sql`select c.id,c.title,c.summary,c.published from private.courses c
