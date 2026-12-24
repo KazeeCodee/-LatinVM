@@ -14,7 +14,9 @@ const stage = await mkdtemp(join(parent, 'latinvm-'));
 await cp(join(root, 'dist'), join(stage,'public'), {
   recursive: true, filter: path => !studio.home || path !== join(root, 'dist', 'admin'),
 });
-if (studio.home) await writeFile(join(stage, 'public/index.html'), studio.home);
+for (const [path, html] of studio.pages ?? []) {
+  await writeFile(join(stage, 'public', path), html);
+}
 await build({
   entryPoints:[join(root, studio.home ? 'api/studio-catalog.mjs' : 'api/catalog.mjs')], outfile:join(stage, 'api/catalog.mjs'),
   define: studio.home ? { 'process.env.LATINVM_GESTION_URL': JSON.stringify(studio.redirects['/gestion/']) } : {},

@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, resolve, sep } from 'node:path';
+import { extname, join, relative, resolve, sep } from 'node:path';
 import { catalogHandler } from '../server/catalog.mjs';
 import { localStore } from '../server/local-store.mjs';
 import { redirects } from '../src/render.mjs';
@@ -25,7 +25,8 @@ const server = createServer(async (req,res)=>{
     let file=resolve(root,`.${path}`);
     if(file!==root && !file.startsWith(root+sep)) {res.writeHead(403).end();return;}
     if((await stat(file)).isDirectory())file=join(file,'index.html');
-    const buffer = studio.home && file === join(root, 'index.html') ? Buffer.from(studio.home) : await readFile(file);
+    const page = studio.pages?.get('/' + relative(root, file).split(sep).join('/'));
+    const buffer = page ? Buffer.from(page) : await readFile(file);
     const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
     const headers={'Content-Type':mime[extname(file)] || 'application/octet-stream','Cache-Control':'no-store','Accept-Ranges':'bytes'};
     if(range){const start=Number(range[1]);const end=Math.min(buffer.length-1,range[2]?Number(range[2]):buffer.length-1);res.writeHead(206,{...headers,'Content-Range':`bytes ${start}-${end}/${buffer.length}`,'Content-Length':end-start+1});res.end(buffer.subarray(start,end+1));}

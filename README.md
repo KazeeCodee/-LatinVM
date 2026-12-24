@@ -21,7 +21,7 @@ La portada y el portfolio leen la publicación de `web_catalog` a través de `/a
 ### Publicación independiente
 
 1. Desplegá la gestión desde `studioflow/` en un origen HTTPS propio. En ese servicio, `APP_URL` identifica la gestión y `LATINVM_SITE_URL` la web a la que vuelve el usuario.
-2. Antes del cambio, compará la revisión publicada con la importada en Supabase. Definí `LATINVM_GESTION_URL` con el origen HTTPS de la gestión al ejecutar `node scripts/package-deployment.mjs`. Ese paso agrega **Acceso de miembros**, redirige `/gestion/` y `/admin/`, y excluye el editor anterior del paquete.
+2. Antes del cambio, compará la revisión publicada con la importada en Supabase. Definí `LATINVM_GESTION_URL` con el origen HTTPS de la gestión al ejecutar `node scripts/package-deployment.mjs`. Ese paso agrega **Ingresar** al menú de todo el sitio y **Acceso de miembros** al Club, redirige `/gestion/` y `/admin/`, y excluye el editor anterior del paquete.
 3. El paquete integrado de la web incluye una API de catálogo de solo lectura. El botón **Reservar estudio** conserva su destino actual. Para volver al despliegue anterior, conservá su versión y la base D1. Después de publicar desde la nueva gestión, D1 queda desactualizada.
 
 ## Editar la portada

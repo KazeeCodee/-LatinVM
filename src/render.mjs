@@ -4,7 +4,9 @@ import { renderPortfolioDetail, renderPortfolioGrid } from './home-tour-portfoli
 import { renderDirectory, renderArticle } from './reading.mjs';
 
 function page(path, title, description, content) {
-  return { path, title, body: () => renderTourPage({ title: title + ' — LatinVM', description, content: content() }) };
+  return { path, title, body: ({ studioAccess } = {}) => renderTourPage({
+    title: title + ' — LatinVM', description, content: content(), studioAccess,
+  }) };
 }
 
 const portfolioDescription = 'Trabajos de LatinVM. Podcasts, transmisiones y coberturas audiovisuales.';
@@ -25,9 +27,10 @@ export const routes = [
   ]),
 ];
 
-export const render = route => route.body();
+export const render = (route, options) => route.body(options);
 
-export const notFound = () => renderTourPage({
+export const notFound = ({ studioAccess } = {}) => renderTourPage({
+  studioAccess,
   title: 'Página no encontrada — LatinVM',
   description: 'Volvé al inicio de LatinVM.',
   content: '<section class="portfolio-page"><a class="portfolio-back" href="/">← Volver al inicio</a><h1>Página no encontrada</h1></section>',

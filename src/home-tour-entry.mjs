@@ -3,7 +3,7 @@ const doorWordmark = `<svg viewBox="320 234 562 171" aria-hidden="true" focusabl
   <image href="/assets/latinvm-logo.webp" width="1200" height="649" filter="url(#tour-wordmark-alpha)"/>
 </svg>`;
 
-export function renderTourHeader(home = '') {
+export function renderTourHeader(home = '', studioAccess = false) {
   return `<a class="door-skip" href="#main">Saltar al contenido</a>
   <header class="door-header" data-door-header>
     <div class="door-header-inner">
@@ -14,7 +14,8 @@ export function renderTourHeader(home = '') {
         <a href="${home}#trabajos">Trabajos</a>
         <a href="${home}#galeria">Estudio</a>
         <a href="${home}#cursos">Cursos</a>
-        <a href="${home}#inversion">Invertí en LatinVM</a>
+        <a href="${home}#inversion">Invertí en LatinVM</a>${studioAccess ? `
+        <a class="door-nav-login" href="/gestion/"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg>Ingresar</a>` : ''}
         <a class="door-button door-nav-contact" href="${home}#contacto">Contanos tu proyecto <span aria-hidden="true">↗</span></a>
       </nav>
     </div>

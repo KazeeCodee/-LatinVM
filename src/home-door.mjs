@@ -38,7 +38,7 @@ function renderBrands() {
   </section>`;
 }
 
-export function renderTourPage({ title, description, content, home = false }) {
+export function renderTourPage({ title, description, content, home = false, studioAccess = false }) {
   return `<!doctype html>
 <html lang="es-AR">
 <head>
@@ -58,7 +58,7 @@ export function renderTourPage({ title, description, content, home = false }) {
   <script type="module" src="/home-door.js"></script>
 </head>
 <body id="inicio" class="door-home">
-  ${renderTourHeader(home ? '' : '/')}
+  ${renderTourHeader(home ? '' : '/', studioAccess)}
   <main id="main" class="studio-tour" tabindex="-1">
     ${content}
   </main>
@@ -79,6 +79,7 @@ export function renderTourPage({ title, description, content, home = false }) {
 export function renderHomeDoor({ studioAccess = false } = {}) {
   return renderTourPage({
     home: true,
+    studioAccess,
     title: 'LatinVM · Estudio y producción audiovisual en Buenos Aires',
     description: 'LatinVM. Estudio y producción audiovisual para personas y marcas en Buenos Aires. Podcast, streaming, fotografía y cobertura de eventos.',
     content: [renderTourIntro(), renderTourServices(), renderWorks(), renderBrands(), renderTourEndScenes({ studioAccess })].join('\n'),
