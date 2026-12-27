@@ -22,11 +22,11 @@ export function buildQuotaAdjustmentSnapshot({
   const nextQuotaRemaining = quotaRemaining + delta;
 
   if (nextQuotaRemaining < 0) {
-    throw new FormFeedbackError("Los cupos restantes no pueden quedar en negativo.");
+    throw new FormFeedbackError("El saldo de horas no puede ser negativo.");
   }
 
   if (nextQuotaTotal < quotaUsed) {
-    throw new FormFeedbackError("El total de cupos no puede quedar por debajo de los usados.");
+    throw new FormFeedbackError("El total de horas no puede ser menor que las horas usadas.");
   }
 
   return {

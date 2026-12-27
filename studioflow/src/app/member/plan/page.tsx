@@ -1,3 +1,4 @@
+import { hourCount } from "@/lib/quota-label";
 import { formatStudioDateTime, formatStudioDayMonth } from "@/lib/datetime";
 import { BookingStatusBadge } from "@/components/ui/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,7 +24,7 @@ export default async function MemberPlanPage() {
         <p className="text-xs uppercase tracking-[0.24em] text-muted-foreground">Mi plan</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Estado de tu membresía</h1>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          Acá podés ver tu vigencia, los cupos disponibles y el historial reciente de consumo.
+          Acá podés ver tu vigencia, las horas disponibles y el historial reciente de consumo.
         </p>
       </div>
 
@@ -42,12 +43,12 @@ export default async function MemberPlanPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <article className="rounded-2xl border border-border/70 bg-background p-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Cupos</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Horas disponibles</p>
                 <p className="mt-2 text-3xl font-semibold">
                   {expired ? 0 : plan?.quotaRemaining ?? 0}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {expired ? "Ciclo finalizado" : `de ${plan?.quotaTotal ?? 0} disponibles`}
+                  {expired ? "Ciclo finalizado" : `de ${hourCount(plan?.quotaTotal ?? 0)} del plan`}
                 </p>
               </article>
               <article className="rounded-2xl border border-border/70 bg-background p-4">
@@ -80,7 +81,7 @@ export default async function MemberPlanPage() {
           <CardHeader>
             <CardTitle>Consumo reciente</CardTitle>
             <CardDescription>
-              Últimas reservas asociadas a tu plan para que puedas seguir el uso de cupos.
+              Últimas reservas asociadas a tu plan para que puedas seguir el uso de tus horas.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -90,7 +91,7 @@ export default async function MemberPlanPage() {
                   <TableHead>Espacio</TableHead>
                   <TableHead>Inicio</TableHead>
                   <TableHead>Duración</TableHead>
-                  <TableHead>Cupos</TableHead>
+                  <TableHead>Horas del plan</TableHead>
                   <TableHead>Estado</TableHead>
                 </TableRow>
               </TableHeader>
@@ -107,7 +108,7 @@ export default async function MemberPlanPage() {
                       <TableCell data-label="Espacio">{booking.spaceName}</TableCell>
                       <TableCell data-label="Inicio">{formatStudioDateTime(booking.startsAt)}</TableCell>
                       <TableCell data-label="Duración">{booking.durationHours} h</TableCell>
-                      <TableCell data-label="Cupos">{booking.quotaConsumed}</TableCell>
+                      <TableCell data-label="Horas del plan">{booking.quotaConsumed}</TableCell>
                       <TableCell data-label="Estado">
                         <BookingStatusBadge status={booking.status} />
                       </TableCell>

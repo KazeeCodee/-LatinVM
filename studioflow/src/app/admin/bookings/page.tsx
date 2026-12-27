@@ -58,7 +58,7 @@ export default async function AdminBookingsPage({
                 <TableHead>Espacio</TableHead>
                 <TableHead>Fecha</TableHead>
                 <TableHead>Horario</TableHead>
-                <TableHead>Cupos</TableHead>
+                <TableHead>Horas del plan</TableHead>
                 <TableHead>Estado</TableHead>
                 <TableHead><span className="sr-only">Acciones</span></TableHead>
               </TableRow>
@@ -76,7 +76,7 @@ export default async function AdminBookingsPage({
                     <TableCell data-label="Miembro">{booking.memberName}</TableCell>
                     <TableCell data-label="Espacio">{booking.spaceName}</TableCell>
                     <BookingTimeCells startsAt={booking.startsAt} endsAt={booking.endsAt} />
-                    <TableCell data-label="Cupos">{booking.quotaConsumed}</TableCell>
+                    <TableCell data-label="Horas del plan">{booking.quotaConsumed}</TableCell>
                     <TableCell data-label="Estado"><BookingStatusBadge status={booking.status} /></TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">

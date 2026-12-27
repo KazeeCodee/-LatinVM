@@ -60,7 +60,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                 <TableHead>Miembro</TableHead>
                 <TableHead>Estado</TableHead>
                 <TableHead>Plan</TableHead>
-                <TableHead>Cupos restantes</TableHead>
+                <TableHead>Horas restantes</TableHead>
                 <TableHead>Vence</TableHead>
                 <TableHead className="text-right">Acción</TableHead>
               </TableRow>
@@ -87,7 +87,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                     </TableCell>
                     <TableCell data-label="Estado"><MemberStatusBadge status={member.status} /></TableCell>
                     <TableCell data-label="Plan">{member.planName ?? "Sin plan"}</TableCell>
-                    <TableCell data-label="Cupos restantes">{member.quotaRemaining ?? "-"}</TableCell>
+                    <TableCell data-label="Horas restantes">{member.quotaRemaining ?? "-"}</TableCell>
                     <TableCell data-label="Vence">{member.activePlanEndsAt ? formatStudioDate(member.activePlanEndsAt) : "-"}</TableCell>
                   </AdminResourceRow>
                 ))

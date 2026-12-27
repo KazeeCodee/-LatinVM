@@ -33,7 +33,7 @@ export default async function MemberDetailPage({ params }: MemberDetailPageProps
         <BackLink href="/admin/members" label="Miembros" />
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">{member.fullName}</h1>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          Administrá ficha, estado, cupos y plan activo desde una sola vista operativa.
+          Administrá ficha, estado, horas y plan activo desde una sola vista operativa.
         </p>
       </div>
 

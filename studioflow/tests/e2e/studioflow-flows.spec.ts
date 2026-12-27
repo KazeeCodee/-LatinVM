@@ -43,7 +43,7 @@ test("alta de miembro desde admin crea acceso y plan inicial", async ({ page }, 
   }
 });
 
-test("miembro reserva un espacio y consume cupos", async ({ page }, testInfo) => {
+test("miembro reserva un espacio y consume horas", async ({ page }, testInfo) => {
   const kit = await createStudioFlowTestKit(testInfo);
 
   try {
@@ -128,7 +128,7 @@ test("miembro reserva dentro del segundo de dos rangos separados", async ({ page
   }
 });
 
-test("miembro cancela antes de la politica y recupera los cupos", async ({ page }, testInfo) => {
+test("miembro cancela antes de la politica y recupera las horas", async ({ page }, testInfo) => {
   const kit = await createStudioFlowTestKit(testInfo);
 
   try {
@@ -170,13 +170,13 @@ test("miembro cancela antes de la politica y recupera los cupos", async ({ page 
     await expect(page.getByText("Historial de la reserva")).toBeVisible();
     await expect(page.getByText("Historial y auditoría")).toHaveCount(0);
     await page.goto("/member/plan");
-    await expect(page.getByText("de 10 disponibles")).toBeVisible();
+    await expect(page.getByText("de 10 horas del plan")).toBeVisible();
   } finally {
     await kit.cleanup();
   }
 });
 
-test("admin registra una renovacion manual y reinicia cupos del plan", async ({ page }, testInfo) => {
+test("admin registra una renovacion manual y reinicia horas del plan", async ({ page }, testInfo) => {
   const kit = await createStudioFlowTestKit(testInfo);
 
   try {
@@ -214,7 +214,7 @@ test("admin registra una renovacion manual y reinicia cupos del plan", async ({ 
     expect(renewal?.paymentMethod).toBe("bank_transfer");
     expect(renewal?.externalReference).toBe("E2E-TRX-9001");
     const receipt = page.getByRole("region", { name: `Pago registrado para ${member.fullName}` });
-    await expect(receipt.getByText("12 cupos disponibles")).toBeVisible({ timeout: 20_000 });
+    await expect(receipt.getByText("12 horas disponibles")).toBeVisible({ timeout: 20_000 });
     await expect(receipt.getByText(/renovado/i)).toBeVisible();
     await receipt.getByRole("button", { name: "Revisar siguiente" }).click();
     await expect(receipt).toHaveCount(0);

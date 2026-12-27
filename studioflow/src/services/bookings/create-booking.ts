@@ -99,7 +99,7 @@ export async function createBooking(input: BookingInput, actor: AuthenticatedPro
       });
 
       if (memberPlan.quotaRemaining < quotaConsumed) {
-        throw new FormFeedbackError("El miembro no tiene cupos suficientes.");
+        throw new FormFeedbackError("El miembro no tiene horas suficientes.");
       }
 
       const [updatedPlan] = await tx
@@ -119,7 +119,7 @@ export async function createBooking(input: BookingInput, actor: AuthenticatedPro
         .returning({ id: memberPlans.id });
 
       if (!updatedPlan) {
-        throw new FormFeedbackError("El miembro no tiene cupos suficientes.");
+        throw new FormFeedbackError("El miembro no tiene horas suficientes.");
       }
 
       const [booking] = await tx

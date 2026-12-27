@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { hourCount } from "@/lib/quota-label";
+import { calculateBookingQuota } from "@/services/bookings/calculate-booking-quota";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ResourceForm } from "./resource-form";
 import { createSpaceAction } from "@/modules/spaces/actions";
@@ -46,6 +49,7 @@ export function SpaceForm({
   defaultValues,
   children,
 }: SpaceFormProps) {
+  const [rate, setRate] = useState(defaultValues?.hourlyQuotaCost ?? 1);
   return (
     <Card className="rounded-xl border-border">
       <CardHeader className="border-b border-border/60 pb-4">
@@ -113,15 +117,23 @@ export function SpaceForm({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="hourlyQuotaCost">Costo por hora (cupos)</Label>
+                <Label htmlFor="hourlyQuotaCost">Horas del plan por hora reservada</Label>
                 <Input
                   id="hourlyQuotaCost"
                   name="hourlyQuotaCost"
                   type="number"
                   min={1}
+                  step={1}
+                  aria-describedby="hour-rate-help"
+                  onChange={(e) => setRate(e.currentTarget.valueAsNumber)}
                   defaultValue={defaultValues?.hourlyQuotaCost ?? 1}
                   required
                 />
+                <p id="hour-rate-help" className="text-xs text-muted-foreground" aria-live="polite">
+                  {Number.isInteger(rate) && rate > 0
+                    ? `Una reserva de 2 horas descuenta ${hourCount(calculateBookingQuota({ durationHours: 2, hourlyQuotaCost: rate }))} del plan.`
+                    : "Ingresá un número entero a partir de 1."}
+                </p>
               </div>
 
               <div className="space-y-2">

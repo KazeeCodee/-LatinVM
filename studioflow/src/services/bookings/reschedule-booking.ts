@@ -72,7 +72,7 @@ export async function rescheduleBooking(
       }
 
       if (!booking.memberPlanId) {
-        throw new FormFeedbackError("La reserva no tiene un plan asociado para recalcular cupos.");
+        throw new FormFeedbackError("La reserva no tiene un plan asociado para recalcular horas.");
       }
 
       await lockBookingSpace(tx, booking.spaceId);
@@ -163,11 +163,11 @@ export async function rescheduleBooking(
         (current.memberPlanQuotaUsed ?? 0) + quotaDelta.quotaUsedDelta;
 
       if (nextQuotaRemaining < 0) {
-        throw new FormFeedbackError("El miembro no tiene cupos suficientes para reprogramar esta reserva.");
+        throw new FormFeedbackError("El miembro no tiene horas suficientes para reprogramar esta reserva.");
       }
 
       if (nextQuotaUsed < 0) {
-        throw new FormFeedbackError("No pudimos reconciliar los cupos consumidos por la reserva.");
+        throw new FormFeedbackError("No pudimos actualizar las horas usadas en esta reserva.");
       }
 
       const now = new Date();
@@ -205,7 +205,7 @@ export async function rescheduleBooking(
         .returning({ id: memberPlans.id });
 
       if (!updatedPlan) {
-        throw new FormFeedbackError("El miembro no tiene cupos suficientes para reprogramar esta reserva.");
+        throw new FormFeedbackError("El miembro no tiene horas suficientes para reprogramar esta reserva.");
       }
 
       await tx.insert(bookingStatusHistory).values({

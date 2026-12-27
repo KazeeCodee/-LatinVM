@@ -1,3 +1,4 @@
+import { hourCount } from "@/lib/quota-label";
 import { cn } from "@/lib/utils";
 
 type QuotaBarProps = {
@@ -40,7 +41,7 @@ export function QuotaBar({
             <span className="font-semibold text-foreground tabular-nums">
               {remaining}
             </span>{" "}
-            / {total} cupos restantes
+            de {hourCount(total)}
           </p>
           <p className={cn("text-xs font-semibold tabular-nums", labelColor)}>
             {pct}%
@@ -57,7 +58,7 @@ export function QuotaBar({
         aria-valuenow={remaining}
         aria-valuemin={0}
         aria-valuemax={total}
-        aria-label={`${remaining} de ${total} cupos restantes`}
+        aria-label={`Horas disponibles, ${remaining} de ${total}`}
       >
         <div
           className={cn("h-full rounded-full animate-fill transition-all duration-500", barColor)}

@@ -48,7 +48,7 @@ export default async function PlansPage() {
                 <TableHead>Plan</TableHead>
                 <TableHead>Estado</TableHead>
                 <TableHead>Vigencia</TableHead>
-                <TableHead>Cupos</TableHead>
+                <TableHead>Horas por ciclo</TableHead>
                 <TableHead>Cancelación</TableHead>
                 <TableHead className="text-right">Acción</TableHead>
               </TableRow>
@@ -79,7 +79,7 @@ export default async function PlansPage() {
                     <TableCell data-label="Vigencia">
                       {formatDuration(plan.durationType, plan.durationValue)}
                     </TableCell>
-                    <TableCell data-label="Cupos">{plan.quotaAmount}</TableCell>
+                    <TableCell data-label="Horas por ciclo">{plan.quotaAmount}</TableCell>
                     <TableCell data-label="Cancelación">{plan.cancellationPolicyHours}h</TableCell>
                   </AdminResourceRow>
                 ))

@@ -26,7 +26,7 @@ describe("MemberOverview", () => {
     expect(screen.getByRole("link", { name: "Ver mi plan" })).toBeInTheDocument();
   });
 
-  it("muestra plan, cupos y proxima reserva", () => {
+  it("muestra plan, horas y próxima reserva", () => {
     render(
       <MemberOverview
         data={{

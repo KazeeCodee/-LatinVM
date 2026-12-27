@@ -80,7 +80,7 @@ describe("RenewalsWorkbench", () => {
     await user.click(screen.getByRole("checkbox", { name: /confirmo que verifiqué/i }));
     await user.click(screen.getByRole("button", { name: "Confirmar pago y renovar" }));
     rerender(<RenewalsWorkbench result={{ ...result, items: [] }} view="pending" q="" />);
-    expect(await screen.findByText("10 cupos disponibles")).toBeVisible();
+    expect(await screen.findByText("10 horas disponibles")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Revisar siguiente" }));
     expect(screen.queryByText("Pago registrado.")).not.toBeInTheDocument();
   });

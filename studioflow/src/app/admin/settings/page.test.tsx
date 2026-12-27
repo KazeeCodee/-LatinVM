@@ -94,7 +94,7 @@ describe("SettingsPage", () => {
     expect(
       screen.getByText("Días de anticipación para avisar de un vencimiento."),
     ).toBeInTheDocument();
-    expect(screen.getByText("Saldo máximo para mostrar una alerta de cupos bajos.")).toBeInTheDocument();
+    expect(screen.getByText("Mostrá una alerta cuando queden estas horas o menos.")).toBeInTheDocument();
     expect(
       screen.getByText("Horas bloqueadas antes y después de cada reserva."),
     ).toBeInTheDocument();

@@ -1,3 +1,4 @@
+import { availableQuota, hourCount } from "@/lib/quota-label";
 import Form from "next/form";
 import Link from "next/link";
 import { ArrowRight, History, Search } from "lucide-react";
@@ -97,7 +98,7 @@ export function RenewalHistoryTable({ result, q }: { result: RenewalHistoryResul
                     <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
                     <span className="font-medium">{formatStudioDate(item.newEndDate)}</span>
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">{item.oldQuotaRemaining} restantes → {item.newQuotaTotal} disponibles</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">{hourCount(item.oldQuotaRemaining)} → {availableQuota(item.newQuotaTotal)}</p>
                 </TableCell>
               </TableRow>
             ))}

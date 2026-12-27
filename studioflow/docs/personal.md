@@ -17,7 +17,7 @@ Los administradores gestionan su propia cuenta y las de operadores desde **Confi
 | Operación | Lo anterior, más cancelaciones, resumen del estudio y gestión de miembros. |
 | Acceso total | Todo lo anterior, más espacios, planes, pagos y renovaciones. |
 
-Las nueve funciones son independientes. Por ejemplo, podés permitir reprogramaciones sin permitir cancelaciones. El resumen incluye indicadores del estudio. La gestión de miembros permite altas, cambios de plan y ajustes de cupos. La gestión de pagos habilita la consulta del historial y el registro manual de renovaciones.
+Las nueve funciones son independientes. Por ejemplo, podés permitir reprogramaciones sin permitir cancelaciones. El resumen incluye indicadores del estudio. La gestión de miembros permite altas, cambios de plan y ajustes de horas. La gestión de pagos habilita la consulta del historial y el registro manual de renovaciones.
 
 Ningún colaborador puede entrar en Personal, Accesos internos o Configuración. La función de administrador también queda fuera de Personal. Las cuentas de colaboradores no se incluyen automáticamente en el envío de notificaciones internas de reservas.
 

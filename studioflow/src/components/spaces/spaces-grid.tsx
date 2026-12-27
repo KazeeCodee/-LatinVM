@@ -1,4 +1,4 @@
-import { quotaUnit } from "@/lib/quota-label";
+import { hourlyRate } from "@/lib/quota-label";
 import Link from "next/link";
 import { PlayCircle, ImageIcon, Users, Clock, ChevronRight } from "lucide-react";
 import { SpaceStatusBadge } from "@/components/ui/status-badge";
@@ -81,14 +81,9 @@ function SpaceCard({ space, basePath = "/admin/spaces" }: { space: Space; basePa
         )}
 
         {/* Stats row */}
-        <div className="mt-auto flex items-center gap-3 border-t border-border/40 pt-3">
+        <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-border/40 pt-3">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <div className="flex h-5 w-5 items-center justify-center rounded-md bg-primary/10">
-              <span className="text-[10px] font-bold text-primary">
-                {space.hourlyQuotaCost}
-              </span>
-            </div>
-            {quotaUnit(space.hourlyQuotaCost)}/h
+            {hourlyRate(space.hourlyQuotaCost)}
           </div>
 
           <div className="flex items-center gap-1 text-xs text-muted-foreground">

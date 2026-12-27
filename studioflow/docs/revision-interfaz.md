@@ -13,7 +13,7 @@ Todos los horarios corresponden a Buenos Aires. Si un bloqueo atraviesa la media
 
 Los filtros de miembro y estado se aplican a las reservas. Los bloqueos operativos siguen visibles y se filtran por espacio. Limpiar los filtros conserva la fecha y la vista. La agenda reutiliza los datos del período cargado y pide otro intervalo al servidor cuando hace falta.
 
-Con permiso para crear reservas, **Nueva reserva** lleva el miembro y el espacio filtrados al formulario. Desde la vista Día también lleva la fecha, con un horario inicial editable de 09:00 a 10:00. El sistema valida la disponibilidad y los cupos al confirmar.
+Con permiso para crear reservas, **Nueva reserva** lleva el miembro y el espacio filtrados al formulario. Desde la vista Día también lleva la fecha, con un horario inicial editable de 09:00 a 10:00. El sistema valida la disponibilidad y el saldo de horas al confirmar.
 
 ## Gestión de cuentas
 

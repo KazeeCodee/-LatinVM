@@ -27,7 +27,7 @@ export default async function NewAdminBookingPage({ searchParams }: { searchPara
         <BackLink href="/admin/bookings" label="Reservas" />
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Nueva reserva</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Seleccioná el miembro, el espacio y el horario. El sistema valida cupos, bloqueos y solapamientos antes de confirmar.
+          Seleccioná el miembro, el espacio y el horario. El sistema valida el saldo de horas, los bloqueos y los horarios antes de confirmar.
         </p>
       </div>
 

@@ -39,7 +39,7 @@ describe("RenewalsPage", () => {
     expect(screen.getByText("Cola operativa")).toBeInTheDocument();
     expect(mocks.listRenewalQueue).toHaveBeenCalledWith(expect.objectContaining({ view: "pending" }));
     expect(screen.queryByText("Próximas renovaciones")).not.toBeInTheDocument();
-    expect(screen.queryByText("Cupos bajos")).not.toBeInTheDocument();
+    expect(screen.queryByText("Planes con pocas horas")).not.toBeInTheDocument();
   });
 
   it("reemplaza la superficie con el historial solicitado por URL", async () => {

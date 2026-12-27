@@ -19,7 +19,7 @@ export default async function NewSpacePage() {
         <BackLink href="/admin/spaces" label="Espacios" />
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Nuevo espacio</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Configurá disponibilidad semanal, costo por hora en cupos y límites básicos de reserva.
+          Configurá disponibilidad semanal, horas que se descuentan del plan y límites de reserva.
         </p>
       </div>
       <SpaceForm />

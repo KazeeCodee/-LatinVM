@@ -74,6 +74,21 @@ describe("SmartBookingForm", () => {
     expect(duration.compareDocumentPosition(startTime) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it.each([
+    { rate: 1, remaining: 3, debit: "2 horas", balance: "1 hora" },
+    { rate: 2, remaining: 4, debit: "4 horas", balance: "0 horas" },
+  ])("anticipa el descuento con una tarifa de $rate y bloquea duraciones sin saldo", async ({ rate, remaining, debit, balance }) => {
+    const user = userEvent.setup();
+    render(<SmartBookingForm plan={{ ...plan, quotaRemaining: remaining }}
+      spaceOptions={[{ ...spaceOptions[0], hourlyQuotaCost: rate }]} />);
+    await selectSpaceDateAndDuration(user);
+    expect(screen.getByText("Duración del turno")).toHaveTextContent("2 horas");
+    expect(screen.getByText("Consumo del plan")).toHaveTextContent(debit);
+    expect(screen.getByText("Saldo al confirmar")).toHaveTextContent(balance);
+    expect(screen.getByRole("option", { name: /4 horas.*insuficientes/i })).toBeDisabled();
+    expect(await screen.findByRole("option", { name: "14:00" })).toBeVisible();
+  });
+
   it("construye inicio y fin a partir del horario real seleccionado", async () => {
     const user = userEvent.setup();
     const { container } = render(<SmartBookingForm plan={plan} spaceOptions={spaceOptions} />);
@@ -126,7 +141,7 @@ describe("SmartBookingForm", () => {
   it("explica cuando no alcanza para la duración mínima", () => {
     render(<SmartBookingForm plan={{ ...plan, quotaRemaining: 1 }} spaceOptions={spaceOptions} />);
     expect(screen.getByRole("option", { name: /Sala Podcast/ })).toBeDisabled();
-    expect(screen.getByRole("status")).toHaveTextContent(/cupos suficientes/i);
+    expect(screen.getByRole("status")).toHaveTextContent(/horas suficientes/i);
   });
 
   it("muestra carga y luego un estado vacio", async () => {

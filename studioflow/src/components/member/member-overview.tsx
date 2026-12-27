@@ -38,7 +38,7 @@ export function MemberOverview({ data }: MemberOverviewProps) {
         {/* ── Left column: hero + secondary metrics ──────────────────────── */}
         <div className="space-y-4">
           <StatCard
-            label="Cupos disponibles"
+            label="Horas disponibles"
             value={expired ? 0 : plan?.quotaRemaining ?? 0}
             icon={Sparkles}
             tone="violet"
@@ -46,7 +46,7 @@ export function MemberOverview({ data }: MemberOverviewProps) {
             description={
               expired ? "Tu plan venció. Contactá al equipo para renovarlo."
               : plan
-                ? "El costo por hora depende del espacio"
+                ? "El consumo de horas depende del espacio"
                 : "Sin plan activo. Contactá al equipo."
             }
             breakdown={
@@ -153,9 +153,9 @@ export function MemberOverview({ data }: MemberOverviewProps) {
                   {canBook ? "Horarios disponibles" : "Reservas no disponibles"}
                 </p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  {canBook ? "El sistema valida conflictos y cupos antes de confirmar."
+                  {canBook ? "Verificamos el horario y tu saldo de horas antes de confirmar."
                     : !plan || expired ? "Necesitás un plan vigente para reservar."
-                    : "Agotaste los cupos de este ciclo. Consultá al equipo del estudio."}
+                    : "Agotaste las horas de este ciclo. Consultá al equipo del estudio."}
                 </p>
               </div>
             </article>

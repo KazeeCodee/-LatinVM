@@ -52,7 +52,7 @@ export function AdminDashboard({ data, role, permissions, now }: DashboardProps)
     { label: "Horas esta semana", value: metrics.bookedHoursThisWeek + " h", icon: Clock3, href: canViewAgenda && "/admin/calendar?view=week" },
     { label: "Miembros activos", value: metrics.activeMembers, icon: Users, href: canManageMembers(access) && "/admin/members" },
     { label: "Renovaciones pendientes", value: metrics.upcomingRenewals, icon: CalendarCheck2, href: canRenewPlans(access) && "/admin/renewals" },
-    { label: "Cupos bajos", value: metrics.lowQuotaPlans, icon: CircleAlert, href: canRenewPlans(access) && "/admin/renewals?view=all" },
+    { label: "Planes con pocas horas", value: metrics.lowQuotaPlans, icon: CircleAlert, href: canRenewPlans(access) && "/admin/renewals?view=all" },
   ];
 
   return (

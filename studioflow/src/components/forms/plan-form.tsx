@@ -88,7 +88,7 @@ export function PlanForm({
             />
           </div>
 
-          <h3 className="border-t pt-4 font-semibold md:col-span-2">Vigencia y cupos</h3>
+          <h3 className="border-t pt-4 font-semibold md:col-span-2">Vigencia y horas</h3>
           <div className="space-y-2">
             <Label htmlFor="durationType">Tipo de vigencia</Label>
             <NativeSelect
@@ -116,15 +116,20 @@ export function PlanForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="quotaAmount">Cupos</Label>
+            <Label htmlFor="quotaAmount">Horas incluidas por ciclo</Label>
             <Input
               id="quotaAmount"
               name="quotaAmount"
               type="number"
               min={1}
+              step={1}
+              aria-describedby="plan-hours-help"
               defaultValue={defaultValues?.quotaAmount ?? 12}
               required
             />
+            <p id="plan-hours-help" className="text-xs text-muted-foreground">
+              Es el saldo de horas que recibe el miembro al activar o renovar el plan.
+            </p>
           </div>
 
           <div className="space-y-2">

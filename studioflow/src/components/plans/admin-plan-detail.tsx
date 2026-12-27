@@ -32,7 +32,7 @@ export function AdminPlanDetail({ plan }: AdminPlanDetailProps) {
               <p className="mt-2 text-xl font-semibold"><PlanStatusBadge status={plan.status} /></p>
             </div>
             <div className="rounded-2xl border border-border/70 bg-background p-4">
-              <p className="text-xs font-medium text-muted-foreground">Cupos</p>
+              <p className="text-xs font-medium text-muted-foreground">Horas por ciclo</p>
               <p className="mt-2 text-xl font-semibold">{plan.quotaAmount}</p>
             </div>
             <div className="rounded-2xl border border-border/70 bg-background p-4">

@@ -17,9 +17,11 @@ describe("renderMemberReminderEmail", () => {
     });
     expect(message.html).toContain("&lt;b&gt;Ana &amp; Juan&lt;/b&gt;");
     expect(message.text).toContain("<b>Ana & Juan</b>");
+    expect(message.text).toContain("1 hora disponible");
+    expect(message.html).toContain("1 hora disponible");
   });
 
-  it("menciona vencimiento y cupos cuando ambos aplican", () => {
+  it("menciona vencimiento y horas cuando ambos aplican", () => {
     const result = renderMemberReminderEmail({
       memberName: "Ana Perez",
       planName: "Plan Creator",
@@ -31,7 +33,7 @@ describe("renderMemberReminderEmail", () => {
 
     expect(result.subject).toContain("Plan Creator");
     expect(result.text).toContain("vence");
-    expect(result.text).toContain("2 cupos");
+    expect(result.text).toContain("2 horas");
     expect(result.html).toContain("Ana Perez");
     expect(result.html).toContain("studioflow.app/member");
   });

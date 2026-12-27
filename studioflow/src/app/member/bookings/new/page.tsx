@@ -25,7 +25,7 @@ export default async function NewMemberBookingPage({ searchParams }: PageProps) 
         <BackLink href="/member/bookings" label="Mis reservas" />
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground">Nueva reserva</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Elegí un espacio y la fecha. El sistema valida automáticamente disponibilidad real y cupos antes de confirmar.
+          Elegí un espacio y la fecha. El sistema valida automáticamente los horarios y el saldo de horas antes de confirmar.
         </p>
       </div>
 

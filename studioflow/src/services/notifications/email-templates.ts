@@ -1,3 +1,4 @@
+import { availableQuota } from "@/lib/quota-label";
 import { formatStudioDateTime, formatStudioDayMonth } from "@/lib/datetime";
 import type { ReminderReason } from "@/services/notifications/build-daily-notification-plan";
 
@@ -51,7 +52,7 @@ function renderReminderReasonText(reasons: ReminderReason[], quotaRemaining: num
   }
 
   if (reasons.includes("low_quota")) {
-    lines.push(`Te quedan ${quotaRemaining} cupos disponibles en tu plan.`);
+    lines.push(`Tenés ${availableQuota(quotaRemaining)} en tu plan.`);
   }
 
   return lines.join(" ");
@@ -63,9 +64,9 @@ export function renderStaffDigestEmail({
   lowQuotaCount,
   appUrl,
 }: StaffDigestEmailInput): EmailContent {
-  const subject = `LatinVM: ${upcomingRenewalsCount} renovaciones y ${lowQuotaCount} cupos criticos`;
-  const text = `Hola ${recipientName},\n\nTenes ${upcomingRenewalsCount} renovaciones proximas y ${lowQuotaCount} miembros con cupos criticos.\n\nRevisalo en ${appUrl}/admin/renewals`;
-  const html = `<p>Hola ${escapeHtml(recipientName)},</p><p>Tenes <strong>${upcomingRenewalsCount}</strong> renovaciones proximas y <strong>${lowQuotaCount}</strong> miembros con cupos criticos.</p><p>Revisalo en <a href="${escapeHtml(appUrl)}/admin/renewals">${escapeHtml(appUrl)}/admin/renewals</a>.</p>`;
+  const subject = `LatinVM: ${upcomingRenewalsCount} renovaciones y ${lowQuotaCount} avisos de saldo bajo`;
+  const text = `Hola ${recipientName},\n\nTenés ${upcomingRenewalsCount} renovaciones próximas y ${lowQuotaCount} miembros con pocas horas disponibles.\n\nRevisalo en ${appUrl}/admin/renewals`;
+  const html = `<p>Hola ${escapeHtml(recipientName)},</p><p>Tenés <strong>${upcomingRenewalsCount}</strong> renovaciones próximas y <strong>${lowQuotaCount}</strong> miembros con pocas horas disponibles.</p><p>Revisalo en <a href="${escapeHtml(appUrl)}/admin/renewals">${escapeHtml(appUrl)}/admin/renewals</a>.</p>`;
 
   return { subject, text, html };
 }
@@ -81,8 +82,8 @@ export function renderMemberReminderEmail({
   const subject = `LatinVM: recordatorio de tu ${planName}`;
   const reasonText = renderReminderReasonText(reasons, quotaRemaining);
   const nextControl = formatStudioDayMonth(nextPaymentDueAt);
-  const text = `Hola ${memberName},\n\n${reasonText}\nTu proximo control es el ${nextControl}.\n\nPodes revisar tu cuenta en ${appUrl}.`;
-  const html = `<p>Hola ${escapeHtml(memberName)},</p><p>${reasonText}</p><p>Tu proximo control es el <strong>${nextControl}</strong>.</p><p>Podes revisar tu cuenta en <a href="${escapeHtml(appUrl)}">${escapeHtml(appUrl)}</a>.</p>`;
+  const text = `Hola ${memberName},\n\n${reasonText}\nTu próximo control es el ${nextControl}.\n\nPodés revisar tu cuenta en ${appUrl}.`;
+  const html = `<p>Hola ${escapeHtml(memberName)},</p><p>${reasonText}</p><p>Tu próximo control es el <strong>${nextControl}</strong>.</p><p>Podés revisar tu cuenta en <a href="${escapeHtml(appUrl)}">${escapeHtml(appUrl)}</a>.</p>`;
 
   return { subject, text, html };
 }
@@ -119,8 +120,8 @@ export function renderRenewalTransactionalEmail({
 }): EmailContent {
   const subject = `LatinVM: tu plan ${planName} fue renovado`;
   const nextControl = formatStudioDayMonth(nextPaymentDueAt);
-  const text = `Hola ${memberName},\n\nTu plan ${planName} fue renovado correctamente.\nNuevo proximo control: ${nextControl}.\nCupos disponibles: ${quotaRemaining}.\n\nPodes revisarlo en ${appUrl}/member/plan`;
-  const html = `<p>Hola ${escapeHtml(memberName)},</p><p>Tu plan <strong>${escapeHtml(planName)}</strong> fue renovado correctamente.</p><p>Nuevo proximo control: <strong>${nextControl}</strong>.</p><p>Cupos disponibles: <strong>${quotaRemaining}</strong>.</p><p>Podes revisarlo en <a href="${escapeHtml(appUrl)}/member/plan">${escapeHtml(appUrl)}/member/plan</a>.</p>`;
+  const text = `Hola ${memberName},\n\nTu plan ${planName} fue renovado correctamente.\nEl próximo control es el ${nextControl}.\nTenés ${availableQuota(quotaRemaining)}.\n\nPodés revisarlo en ${appUrl}/member/plan`;
+  const html = `<p>Hola ${escapeHtml(memberName)},</p><p>Tu plan <strong>${escapeHtml(planName)}</strong> fue renovado correctamente.</p><p>El próximo control es el <strong>${nextControl}</strong>.</p><p>Tenés <strong>${availableQuota(quotaRemaining)}</strong>.</p><p>Podés revisarlo en <a href="${escapeHtml(appUrl)}/member/plan">${escapeHtml(appUrl)}/member/plan</a>.</p>`;
 
   return { subject, text, html };
 }

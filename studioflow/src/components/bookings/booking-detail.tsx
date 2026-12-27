@@ -6,7 +6,8 @@ import { cancelBookingAction, rescheduleBookingAction } from "@/modules/bookings
 import { BookingStatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { BookingHoursFields } from "./booking-hours-fields";
+import { hourCount } from "@/lib/quota-label";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -26,6 +27,8 @@ type BookingDetailData = {
   endsAt: Date;
   durationHours: number;
   quotaConsumed: number;
+  currentHourlyCost: number;
+  remainingHours: number | null;
   cancellationReason: string | null;
   cancelledAt: Date | null;
   memberName: string;
@@ -62,12 +65,12 @@ export function BookingDetail({
   const canReschedule = isFuture && booking.status === "confirmed" && activePlan;
   const canCancel = isFuture && (booking.status === "pending" || booking.status === "confirmed");
   const policyHours = booking.cancellationPolicyHours ?? 24;
-  const notice = policyHours === 1 ? "1 hora" : policyHours + " horas";
+  const notice = hourCount(policyHours);
   const previousCycle = !activePlan || (booking.lastRenewedAt && booking.updatedAt < booking.lastRenewedAt);
   const inTime = getBookingPenaltyOutcome({ startsAt: booking.startsAt, policyHours }).shouldRefund;
   const penaltyCopy = policyHours === 0
-    ? "Podés recuperar los cupos del ciclo vigente si cancelás o reprogramás antes del inicio."
-    : `Para recuperar los cupos del ciclo vigente, cancelá o reprogramá con al menos ${notice} de anticipación. Después de ese límite, los cupos siguen consumidos.`;
+    ? "Podés recuperar las horas del ciclo vigente si cancelás o reprogramás antes del inicio."
+    : `Para recuperar las horas del ciclo vigente, cancelá o reprogramá con al menos ${notice} de anticipación. Después de ese límite, las horas no se reintegran.`;
 
   return (
     <div className="space-y-6">
@@ -92,9 +95,9 @@ export function BookingDetail({
             <p className="text-sm text-muted-foreground">{formatStudioDateTime(booking.endsAt)}</p>
           </div>
           <div className="rounded-2xl border border-border/70 bg-background p-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Cupos</p>
-            <p className="mt-2 font-semibold">{booking.quotaConsumed}</p>
-            <p className="text-sm text-muted-foreground">{booking.durationHours} {booking.durationHours === 1 ? "hora" : "horas"}</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Costo del turno</p>
+            <p className="mt-2 font-semibold">{hourCount(booking.quotaConsumed)} del plan</p>
+            <p className="text-sm text-muted-foreground">Duración · {hourCount(booking.durationHours)}</p>
           </div>
         </CardContent>
       </Card>
@@ -140,28 +143,15 @@ export function BookingDetail({
                 <input type="hidden" name="bookingId" value={booking.id} />
                 <input type="hidden" name="redirectTo" value={redirectTo} />
 
-                <div className="space-y-2">
-                  <Label htmlFor="startsAt">Nuevo inicio</Label>
-                  <Input
-                    id="startsAt"
-                    name="startsAt"
-                    type="datetime-local"
-                    defaultValue={formatStudioDateTimeInputValue(booking.startsAt)}
-                    required
-                    disabled={!canReschedule}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="endsAt">Nuevo fin</Label>
-                  <Input
-                    id="endsAt"
-                    name="endsAt"
-                    type="datetime-local"
-                    defaultValue={formatStudioDateTimeInputValue(booking.endsAt)}
-                    required
-                    disabled={!canReschedule}
-                  />
-                </div>
+                <BookingHoursFields
+                  key={booking.updatedAt.toISOString()}
+                  start={formatStudioDateTimeInputValue(booking.startsAt)}
+                  end={formatStudioDateTimeInputValue(booking.endsAt)}
+                  rate={booking.currentHourlyCost}
+                  remaining={booking.remainingHours}
+                  previous={{ cost: booking.quotaConsumed, refundable: !previousCycle && inTime }}
+                  disabled={!canReschedule}
+                />
                 <div className="space-y-2">
                   <Label htmlFor="reason">Motivo</Label>
                   <Textarea
@@ -173,7 +163,7 @@ export function BookingDetail({
                 </div>
                 <p className="text-sm text-muted-foreground">
                   {!activePlan ? "El plan de la reserva ya no está activo."
-                    : previousCycle || !inTime ? "Se descontará el costo completo del nuevo horario. Los cupos anteriores no se reintegran."
+                    : previousCycle || !inTime ? "Se descontará el costo completo del nuevo horario. Las horas anteriores no se reintegran."
                     : penaltyCopy}
                 </p>
 
@@ -203,8 +193,8 @@ export function BookingDetail({
                   />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {previousCycle ? "Esta reserva corresponde a un ciclo anterior. Cancelarla no suma cupos al plan actual."
-                    : !inTime ? `Faltan menos de ${notice}. La cancelación ya no devuelve cupos.`
+                  {previousCycle ? "Esta reserva corresponde a un ciclo anterior. Cancelarla no suma horas al plan actual."
+                    : !inTime ? `Faltan menos de ${notice}. La cancelación ya no devuelve horas.`
                     : penaltyCopy}
                 </p>
 

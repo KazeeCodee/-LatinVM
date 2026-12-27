@@ -1,5 +1,6 @@
 "use client";
 
+import { hourCount } from "@/lib/quota-label";
 import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -116,7 +117,7 @@ export function RenewalsWorkbench({
               <TableHead>Estado</TableHead>
               <TableHead>Plan</TableHead>
               <TableHead>Vencimiento</TableHead>
-              <TableHead>Cupos</TableHead>
+              <TableHead>Horas</TableHead>
               <TableHead className="pr-4 text-right">Acción</TableHead>
             </TableRow>
           </TableHeader>
@@ -149,7 +150,7 @@ export function RenewalsWorkbench({
                     </span>
                   </TableCell>
                   <TableCell className="col-span-full min-[460px]:col-span-1 min-[460px]:col-start-1 p-0 text-xs whitespace-normal tabular-nums text-muted-foreground md:table-cell md:p-2 md:text-sm md:text-foreground">
-                    {item.quotaRemaining} de {item.quotaTotal} disponibles
+                    {item.quotaRemaining} de {hourCount(item.quotaTotal)}
                   </TableCell>
                   <TableCell className="col-span-full flex items-end min-[460px]:col-span-1 min-[460px]:col-start-2 min-[460px]:row-span-3 min-[460px]:row-start-2 p-0 md:table-cell md:p-2 md:pr-4 md:text-right">
                     <Button

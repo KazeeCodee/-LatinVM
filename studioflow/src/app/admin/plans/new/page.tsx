@@ -19,7 +19,7 @@ export default async function NewPlanPage() {
         <BackLink href="/admin/plans" label="Planes" />
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Nuevo plan</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Definí vigencia, cupos y reglas básicas para asignar este plan a futuros miembros.
+          Definí la vigencia, las horas incluidas y las reglas para asignar este plan a futuros miembros.
         </p>
       </div>
       <PlanForm />

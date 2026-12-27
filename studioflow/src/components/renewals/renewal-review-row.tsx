@@ -1,7 +1,7 @@
 "use client";
 
 import { NativeSelect } from "@/components/ui/native-select";
-import { availableQuota } from "@/lib/quota-label";
+import { availableQuota, hourCount } from "@/lib/quota-label";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -221,13 +221,13 @@ export function RenewalReviewRow({
                   <div>
                     <p className="text-xs font-medium text-muted-foreground">Antes</p>
                     <p className="mt-1 text-sm font-medium tabular-nums">{formatStudioDate(item.endsAt)}</p>
-                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">{item.quotaRemaining} restantes · {item.quotaUsed} usados</p>
+                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">{availableQuota(item.quotaRemaining)} · {hourCount(item.quotaUsed)} {item.quotaUsed === 1 ? "usada" : "usadas"}</p>
                   </div>
                   <ArrowRight className="size-4 text-muted-foreground" aria-hidden="true" />
                   <div>
                     <p className="text-xs font-medium text-muted-foreground">Después</p>
                     <p className="mt-1 text-sm font-medium tabular-nums">{formatStudioDate(preview.newEndDate)}</p>
-                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">{preview.quotaRemaining} disponibles · 0 usados</p>
+                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">{availableQuota(preview.quotaRemaining)} · 0 horas usadas</p>
                   </div>
                 </div>
               </div>

@@ -5,7 +5,7 @@ import {
 } from "@/services/bookings/booking-penalty";
 
 describe("getBookingPenaltyOutcome", () => {
-  it("reintegra cupos cuando la accion ocurre antes de la ventana de penalizacion", () => {
+  it("reintegra horas cuando la accion ocurre antes de la ventana de penalizacion", () => {
     const result = getBookingPenaltyOutcome({
       now: new Date("2026-04-01T10:00:00Z"),
       policyHours: 24,
@@ -16,7 +16,7 @@ describe("getBookingPenaltyOutcome", () => {
     expect(result.hoursUntilStart).toBe(26);
   });
 
-  it("no reintegra cupos cuando la accion ocurre dentro de la ventana de penalizacion", () => {
+  it("no reintegra horas cuando la accion ocurre dentro de la ventana de penalizacion", () => {
     const result = getBookingPenaltyOutcome({
       now: new Date("2026-04-01T14:00:00Z"),
       policyHours: 24,

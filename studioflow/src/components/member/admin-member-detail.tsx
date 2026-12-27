@@ -53,7 +53,7 @@ export function AdminMemberDetail({
               </p>
             </div>
             <div className="rounded-2xl border border-border/70 bg-background p-4">
-              <p className="text-xs font-medium text-muted-foreground">Cupos restantes</p>
+              <p className="text-xs font-medium text-muted-foreground">Horas restantes</p>
               <p className="mt-2 text-xl font-semibold">{member.activePlan?.quotaRemaining ?? "-"}</p>
             </div>
             <div className="rounded-2xl border border-border/70 bg-background p-4">
@@ -152,14 +152,14 @@ export function AdminMemberDetail({
 
         <Card className="rounded-xl border-border">
           <CardHeader>
-            <CardTitle>Ajuste manual de cupos</CardTitle>
+            <CardTitle>Ajuste manual de horas</CardTitle>
           </CardHeader>
           <CardContent>
             <ActionForm action={adjustMemberQuotaAction} key={member.activePlan?.quotaTotal} className="grid gap-5">
               <input type="hidden" name="memberId" value={member.id} />
 
               <div className="space-y-2">
-                <Label htmlFor="delta">Cupos a sumar o restar</Label>
+                <Label htmlFor="delta">Horas a sumar o restar</Label>
                 <Input id="delta" name="delta" type="number" placeholder="-2 o 3" required />
               </div>
 
@@ -234,7 +234,7 @@ export function AdminMemberDetail({
                 <TableHead>Estado</TableHead>
                 <TableHead>Desde</TableHead>
                 <TableHead>Hasta</TableHead>
-                <TableHead>Cupos restantes</TableHead>
+                <TableHead>Horas restantes</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -251,7 +251,7 @@ export function AdminMemberDetail({
                     <TableCell data-label="Estado">{{ active: "Activo", pending_payment: "Pago pendiente", expired: "Vencido", cancelled: "Cancelado" }[plan.status]}</TableCell>
                     <TableCell data-label="Desde">{formatStudioDate(plan.startsAt)}</TableCell>
                     <TableCell data-label="Hasta">{formatStudioDate(plan.endsAt)}</TableCell>
-                    <TableCell data-label="Cupos restantes">{plan.quotaRemaining}</TableCell>
+                    <TableCell data-label="Horas restantes">{plan.quotaRemaining}</TableCell>
                   </TableRow>
                 ))
               )}

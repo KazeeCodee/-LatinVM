@@ -25,6 +25,6 @@ describe("buildQuotaAdjustmentSnapshot", () => {
         quotaRemaining: 2,
         delta: -3,
       }),
-    ).toThrow("Los cupos restantes no pueden quedar en negativo.");
+    ).toThrow("El saldo de horas no puede ser negativo.");
   });
 });

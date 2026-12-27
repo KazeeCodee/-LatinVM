@@ -5,6 +5,6 @@ describe("form error boundary", () => {
   it("exposes deliberate feedback and hides database errors", () => {
     const fallback = "No se pudo guardar.";
     expect(toFormActionError(new Error("Failed query: private data"), fallback).message).toBe(fallback);
-    expect(toFormActionError(new FormFeedbackError("No quedan cupos."), fallback).message).toBe("No quedan cupos.");
+    expect(toFormActionError(new FormFeedbackError("No quedan horas."), fallback).message).toBe("No quedan horas.");
   });
 });

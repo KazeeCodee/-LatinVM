@@ -4,7 +4,7 @@ import { ActionForm } from "./action-form";
 
 it("retiene el valor y anuncia un error recuperable", async () => {
   const user = userEvent.setup();
-  const action = vi.fn(async () => ({ status: "error" as const, message: "Sin cupos." }));
+  const action = vi.fn(async () => ({ status: "error" as const, message: "Sin horas." }));
   render(
     <ActionForm action={action}>
       <input name="nombre" aria-label="Nombre" />
@@ -13,7 +13,7 @@ it("retiene el valor y anuncia un error recuperable", async () => {
   );
   await user.type(screen.getByLabelText("Nombre"), "Prueba");
   await user.click(screen.getByRole("button"));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Sin cupos.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Sin horas.");
   expect(screen.getByLabelText("Nombre")).toHaveValue("Prueba");
 });
 

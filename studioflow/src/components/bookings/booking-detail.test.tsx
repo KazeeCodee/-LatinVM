@@ -16,11 +16,13 @@ describe("BookingDetail", () => {
       createdAt: new Date("2026-03-30T11:00:00Z"), updatedAt: new Date("2026-03-30T11:00:00Z"),
       lastRenewedAt: new Date("2026-03-31T20:00:00Z"),
       durationHours: 2, quotaConsumed: 4, cancellationReason: null, cancelledAt: null,
+      currentHourlyCost: 2, remainingHours: 6,
       memberName: "Ana", memberEmail: "ana@example.com", spaceName: "Sala",
       cancellationPolicyHours: 24, timeline: [],
     }} />);
-    expect(screen.getByText(/cancelarla no suma cupos/i)).toBeInTheDocument();
+    expect(screen.getByText(/cancelarla no suma horas/i)).toBeInTheDocument();
     expect(screen.getByText(/costo completo del nuevo horario/i)).toBeInTheDocument();
+    expect(screen.getByText("Saldo al confirmar · 2 horas")).toBeVisible();
   });
 
   it("muestra resumen, historial y acciones de reprogramacion/cancelacion", () => {
@@ -34,6 +36,8 @@ describe("BookingDetail", () => {
           endsAt: new Date("2026-04-04T14:00:00Z"),
           durationHours: 2,
           quotaConsumed: 4,
+          currentHourlyCost: 1,
+          remainingHours: 6,
           cancellationReason: null,
           cancelledAt: null,
           memberName: "Ana Perez",
@@ -59,6 +63,10 @@ describe("BookingDetail", () => {
     );
 
     expect(screen.getByText("Reserva #booking-1")).toBeInTheDocument();
+    expect(screen.getByText("4 horas del plan")).toBeVisible();
+    expect(screen.getByText("Reintegro del turno anterior · 4 horas")).toBeVisible();
+    expect(screen.getByText("Consumo del plan · 2 horas")).toBeVisible();
+    expect(screen.getByText("Saldo al confirmar · 8 horas")).toBeVisible();
     expect(screen.getByText("Ana Perez")).toBeInTheDocument();
     expect(screen.getByText("Confirmada")).toBeInTheDocument();
     expect(screen.getByText("Sala Podcast")).toBeInTheDocument();
@@ -68,7 +76,7 @@ describe("BookingDetail", () => {
     expect(screen.getByDisplayValue("2026-04-04T09:00")).toBeInTheDocument();
     expect(screen.getByDisplayValue("2026-04-04T11:00")).toBeInTheDocument();
     expect(
-      screen.getAllByText(/los cupos siguen consumidos/i),
+      screen.getAllByText(/las horas no se reintegran/i),
     ).toHaveLength(2);
   });
 });

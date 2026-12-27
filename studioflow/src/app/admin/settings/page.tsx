@@ -1,3 +1,4 @@
+import { hourCount } from "@/lib/quota-label";
 import { AccessLink, StaffAccess } from "@/components/staff/staff-access";
 import { redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -140,7 +141,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="lowQuotaThreshold">Umbral de cupos bajos</Label>
+              <Label htmlFor="lowQuotaThreshold">Alerta de saldo bajo (horas)</Label>
               <Input
                 id="lowQuotaThreshold"
                 name="lowQuotaThreshold"
@@ -150,7 +151,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                 defaultValue={settings.lowQuotaThreshold}
               />
               <p className="text-xs text-muted-foreground">
-                Saldo máximo para mostrar una alerta de cupos bajos.
+                Mostrá una alerta cuando queden estas horas o menos.
               </p>
             </div>
 
@@ -255,7 +256,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
               Cada plan define su plazo de cancelación.
             </p>
             <p>Las alertas de renovación usan una ventana de {settings.renewalWindowDays} días.</p>
-            <p>Los cupos bajos se señalan con {settings.lowQuotaThreshold} cupos o menos.</p>
+            <p>Avisar cuando el saldo sea de {hourCount(settings.lowQuotaThreshold)} o menos.</p>
             <p>Margen de {settings.bookingBufferHours} {settings.bookingBufferHours === 1 ? "hora" : "horas"} entre reservas.</p>
             <p>APP_URL actual: {env.APP_URL ?? "sin configurar"}.</p>
           </CardContent>

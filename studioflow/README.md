@@ -10,7 +10,13 @@ La aplicación tiene tres áreas de acceso.
 - portal de autogestión para miembros
 - aula virtual para estudiantes
 
-StudioFlow cubre reservas sin solapamientos, control de cupos, planes, renovaciones manuales, alertas operativas, espacios y [gestión de personal, permisos y jornadas](docs/personal.md).
+StudioFlow cubre reservas sin solapamientos, control de horas, planes, renovaciones manuales, alertas operativas, espacios y [gestión de personal, permisos y jornadas](docs/personal.md).
+
+### Horas de los planes
+
+En **Planes** se define el saldo de horas que recibe el miembro al activar o renovar cada ciclo. En **Espacios**, el campo **Horas del plan por hora reservada** indica cuántas horas se descuentan por cada hora de uso. El valor inicial es 1. Si el espacio consume 2 y el turno dura 3 horas, se descuentan 6 horas del plan y se ocupan 3 horas de agenda.
+
+La reserva guarda el consumo original. La cancelación dentro del plazo reintegra ese consumo al ciclo vigente. Al reprogramar se usa la tarifa actual del espacio y se devuelve el consumo anterior si corresponde. Los campos internos `quota_*` y `hourly_quota_cost` conservan sus nombres y valores en PostgreSQL. La capacidad de personas y las vacantes de pasantías se administran por separado.
 
 ## Stack
 
@@ -260,12 +266,12 @@ El panel `/admin/renewals` funciona como una cola operativa única:
 
 - `Pendientes` incluye planes vencidos y próximos dentro de la ventana configurada.
 - `Todos los planes` permite consultar renovaciones anticipadas fuera de esa ventana.
-- `Historial` muestra eventos reales con operador, fechas, cupos y evidencia de pago.
+- `Historial` muestra eventos reales con operador, fechas, horas y evidencia de pago.
 
 Para confirmar una renovación el administrador debe registrar importe en ARS, método,
 fecha de pago y verificación explícita. Transferencias y tarjetas también requieren una
 referencia externa. La operación bloquea el plan, valida su vencimiento esperado y guarda
-la evidencia junto con la auditoría antes de reiniciar los cupos.
+la evidencia junto con la auditoría antes de reiniciar las horas.
 
 Si el correo de confirmación falla, la renovación permanece aplicada y la interfaz informa
 el fallo para que el equipo pueda contactar al miembro o reintentar la notificación. Una

@@ -107,7 +107,7 @@ export async function cancelBooking(
         .returning({ id: memberPlans.id });
 
       if (!refundedPlan) {
-        throw new FormFeedbackError("No pudimos reintegrar los cupos de la reserva.");
+        throw new FormFeedbackError("No pudimos reintegrar las horas de la reserva.");
       }
     }
 
@@ -117,7 +117,7 @@ export async function cancelBooking(
       newStatus,
       changedBy: actor.id,
       note: refundedQuota
-        ? "Reserva cancelada con reintegro de cupos"
+        ? "Reserva cancelada con reintegro de horas"
         : "Reserva cancelada sin reintegro por politica",
     });
 

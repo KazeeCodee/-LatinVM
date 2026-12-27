@@ -1,3 +1,5 @@
+import { hourCount } from "@/lib/quota-label";
+import { calculateBookingQuota } from "@/services/bookings/calculate-booking-quota";
 import { pageSize, searchPattern } from "@/lib/list-page";
 import { and, desc, eq, gt, ilike, inArray, lt, ne, or } from "drizzle-orm";
 import { notFound } from "next/navigation";
@@ -90,22 +92,22 @@ function buildAuditDescription(action: string, metadata: unknown) {
     const refundedQuota = metadata.refundedQuota === true;
 
     if (previousStartsAt && nextStartsAt) {
-      return `${formatStudioDateTime(previousStartsAt)} -> ${formatStudioDateTime(nextStartsAt)}${refundedQuota ? " con reintegro previo." : " sin reintegro por politica."}`;
+      return `${formatStudioDateTime(previousStartsAt)} -> ${formatStudioDateTime(nextStartsAt)}${refundedQuota ? " con reintegro de horas." : " sin reintegro de horas."}`;
     }
   }
 
   if (action === "booking.cancelled") {
     if (metadata.refundedQuota === true) {
-      return "La cancelación devolvió los cupos consumidos según la política del plan.";
+      return "La cancelación devolvió las horas consumidas según la política del plan.";
     }
 
     if (metadata.refundedQuota === false) {
-      return "La cancelación se registró sin reintegro de cupos.";
+      return "La cancelación se registró sin reintegro de horas.";
     }
   }
 
   if (action === "booking.created" && typeof metadata.quotaConsumed === "number") {
-    return `La reserva consumió ${metadata.quotaConsumed} cupo(s).`;
+    return `La reserva consumió ${hourCount(metadata.quotaConsumed)}.`;
   }
 
   if (typeof metadata.reason === "string" && metadata.reason.trim().length > 0) {
@@ -166,7 +168,6 @@ export async function listBookingMemberOptions() {
     .select({
       id: members.id,
       fullName: members.fullName,
-      email: members.email,
       quotaRemaining: memberPlans.quotaRemaining,
       planName: plans.name,
     })
@@ -318,7 +319,7 @@ export async function getAvailableStartTimesForSpace({
     throw new BookingAvailabilityNotFoundError("El espacio no esta disponible para reservas.");
   }
 
-  if (!plan || durationHours * space.hourlyQuotaCost > plan.quotaRemaining ||
+  if (!plan || calculateBookingQuota({ durationHours, hourlyQuotaCost: space.hourlyQuotaCost }) > plan.quotaRemaining ||
       durationHours < space.minBookingHours || durationHours > space.maxBookingHours) {
     return { startTimes: [] };
   }
@@ -654,6 +655,8 @@ export async function getBookingDetail(bookingId: string, viewer: AuthenticatedP
       memberName: members.fullName,
       memberEmail: members.email,
       spaceName: spaces.name,
+      currentHourlyCost: spaces.hourlyQuotaCost,
+      remainingHours: memberPlans.quotaRemaining,
       createdAt: bookings.createdAt,
       updatedAt: bookings.updatedAt,
       cancellationPolicyHours: plans.cancellationPolicyHours,

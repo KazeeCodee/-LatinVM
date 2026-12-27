@@ -67,7 +67,7 @@ describe("AdminMemberDetail", () => {
     expect(screen.getAllByText("Plan Creator")).toHaveLength(2);
     expect(screen.getByText("Editar ficha")).toBeInTheDocument();
     expect(screen.getByText("Cambiar estado")).toBeInTheDocument();
-    expect(screen.getByText("Ajuste manual de cupos")).toBeInTheDocument();
+    expect(screen.getByText("Ajuste manual de horas")).toBeInTheDocument();
     expect(screen.getByText("Cambiar plan")).toBeInTheDocument();
     expect(screen.getByText("Historial reciente de planes")).toBeInTheDocument();
     expect(screen.getByText("Zona de acciones")).toBeInTheDocument();

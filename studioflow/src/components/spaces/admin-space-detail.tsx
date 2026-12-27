@@ -44,8 +44,8 @@ export function AdminSpaceDetail({ space }: AdminSpaceDetailProps) {
               <p className="mt-2 text-xl font-semibold"><SpaceStatusBadge status={space.status} /></p>
             </div>
             <div className="rounded-2xl border border-border/70 bg-background p-4">
-              <p className="text-xs font-medium text-muted-foreground">Costo por hora</p>
-              <p className="mt-2 text-xl font-semibold">{space.hourlyQuotaCost} {quotaUnit(space.hourlyQuotaCost)}</p>
+              <p className="text-xs font-medium text-muted-foreground">Consumo por hora reservada</p>
+              <p className="mt-2 text-xl font-semibold">{space.hourlyQuotaCost} {quotaUnit(space.hourlyQuotaCost)} del plan</p>
             </div>
             <div className="rounded-2xl border border-border/70 bg-background p-4">
               <p className="text-xs font-medium text-muted-foreground">Reserva mínima</p>

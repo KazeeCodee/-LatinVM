@@ -1,7 +1,8 @@
 "use client";
 
 import { NativeSelect } from "@/components/ui/native-select";
-import { availableQuota, quotaUnit } from "@/lib/quota-label";
+import { availableQuota, hourCount, hourlyRate } from "@/lib/quota-label";
+import { calculateBookingQuota } from "@/services/bookings/calculate-booking-quota";
 import { ActionForm } from "@/components/forms/action-form";
 import { useEffect, useState } from "react";
 import { formatStudioDateTimeInputValue, parseStudioDateTimeInput } from "@/lib/datetime";
@@ -53,7 +54,7 @@ export function SmartBookingForm({ spaceOptions, preselectedSpaceId, plan }: Sma
   const [unavailableReason, setUnavailableReason] = useState<string | null>(null);
   const selectedSpace = spaceOptions.find((space) => space.id === selectedSpaceId);
   const canAfford = (space: SmartSpaceOption) =>
-    space.minBookingHours * space.hourlyQuotaCost <= plan.quotaRemaining;
+    calculateBookingQuota({ durationHours: space.minBookingHours, hourlyQuotaCost: space.hourlyQuotaCost }) <= plan.quotaRemaining;
 
   function refreshTimes() {
     setSelectedStartTime("");
@@ -130,7 +131,9 @@ export function SmartBookingForm({ spaceOptions, preselectedSpaceId, plan }: Sma
     return () => controller.abort();
   }, [availabilityRequestKey, durationHours, selectedDate, selectedSpaceId]);
 
-  const quotaCost = selectedSpace && durationHours ? selectedSpace.hourlyQuotaCost * durationHours : 0;
+  const quotaCost = selectedSpace
+    ? calculateBookingQuota({ durationHours, hourlyQuotaCost: selectedSpace.hourlyQuotaCost })
+    : 0;
 
   let startsAtStr = "";
   let endsAtStr = "";
@@ -185,7 +188,7 @@ export function SmartBookingForm({ spaceOptions, preselectedSpaceId, plan }: Sma
                   </option>
                   {spaceOptions.map((space) => (
                     <option key={space.id} value={space.id} disabled={!canAfford(space)}>
-                      {space.name} ({space.hourlyQuotaCost} {quotaUnit(space.hourlyQuotaCost)}/h){!canAfford(space) ? " · Cupos insuficientes" : ""}
+                      {space.name} · {hourlyRate(space.hourlyQuotaCost)}{!canAfford(space) ? " · Horas insuficientes" : ""}
                     </option>
                   ))}
                 </NativeSelect>
@@ -195,7 +198,7 @@ export function SmartBookingForm({ spaceOptions, preselectedSpaceId, plan }: Sma
             {!dateOptions.length ? (
               <p role="status">Tu plan no está vigente en los próximos 30 días.</p>
             ) : !spaceOptions.some(canAfford) || (selectedSpace && !canAfford(selectedSpace)) ? (
-              <p role="status">No tenés cupos suficientes para la duración mínima. Consultá al equipo del estudio.</p>
+              <p role="status">No tenés horas suficientes para la duración mínima. Consultá al equipo del estudio.</p>
             ) : selectedSpace && (
               <div className="animate-in space-y-3 fade-in slide-in-from-top-2">
                 <Label htmlFor="date" className="text-sm font-semibold">
@@ -268,10 +271,13 @@ export function SmartBookingForm({ spaceOptions, preselectedSpaceId, plan }: Sma
                       length: selectedSpace.maxBookingHours - selectedSpace.minBookingHours + 1,
                     }).map((_, index) => {
                       const hours = selectedSpace.minBookingHours + index;
+                      const cost = calculateBookingQuota({ durationHours: hours, hourlyQuotaCost: selectedSpace.hourlyQuotaCost });
+                      const insufficient = cost > plan.quotaRemaining;
                       return (
-                        <option key={hours} value={hours} disabled={hours * selectedSpace.hourlyQuotaCost > plan.quotaRemaining}>
-                          {hours} {hours === 1 ? "hora" : "horas"}
-                          {hours * selectedSpace.hourlyQuotaCost > plan.quotaRemaining ? " · Cupos insuficientes" : ""}
+                        <option key={hours} value={hours} disabled={insufficient}>
+                          {hourCount(hours)}
+                          {cost !== hours ? " · " + hourCount(cost) + " del plan" : ""}
+                          {insufficient ? " · Horas insuficientes" : ""}
                         </option>
                       );
                     })}
@@ -322,6 +328,20 @@ export function SmartBookingForm({ spaceOptions, preselectedSpaceId, plan }: Sma
               </div>
             )}
 
+            {durationHours > 0 && (
+              <div aria-live="polite" className="space-y-2 rounded-xl border bg-muted/40 p-4 text-sm tabular-nums">
+                <p className="flex justify-between gap-3">
+                  Duración del turno <span>{hourCount(durationHours)}</span>
+                </p>
+                <p className="flex justify-between gap-3">
+                  Consumo del plan <span>{hourCount(quotaCost)}</span>
+                </p>
+                <p className="flex justify-between gap-3 border-t pt-2 font-semibold">
+                  Saldo al confirmar <span>{hourCount(plan.quotaRemaining - quotaCost)}</span>
+                </p>
+              </div>
+            )}
+
             {startsAtStr && endsAtStr && (
               <div className="animate-in pt-4 fade-in zoom-in-95">
                 <Button
@@ -360,22 +380,12 @@ export function SmartBookingForm({ spaceOptions, preselectedSpaceId, plan }: Sma
               <div>
                 <h4 className="text-lg font-semibold text-foreground">{selectedSpace.name}</h4>
                 <div className="mt-2 flex items-center justify-center gap-2">
-                  <div className="flex h-6 items-center rounded-md bg-primary/10 px-2 text-xs font-semibold text-primary">
-                    {selectedSpace.hourlyQuotaCost} {quotaUnit(selectedSpace.hourlyQuotaCost)} por hora
+                  <div className="rounded-md bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
+                    {hourlyRate(selectedSpace.hourlyQuotaCost)}
                   </div>
                 </div>
               </div>
 
-              {durationHours > 0 && selectedStartTime && (
-                <div className="mt-4 border-t border-border/60 pt-4">
-                  <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                    Costo total a debitar
-                  </p>
-                  <p className="text-3xl font-bold text-foreground">
-                    {quotaCost} <span className="text-sm font-medium text-muted-foreground">{quotaUnit(quotaCost)}</span>
-                  </p>
-                </div>
-              )}
             </div>
           ) : (
             <div className="w-full max-w-[200px] text-center opacity-60">

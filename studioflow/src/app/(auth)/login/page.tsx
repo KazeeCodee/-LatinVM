@@ -69,7 +69,7 @@ const features = [
   {
     icon: Users,
     title: "Membresías bajo control",
-    desc: "Administrá planes, renovaciones y cupos disponibles sin planillas paralelas.",
+    desc: "Administrá planes, renovaciones y horas disponibles sin planillas paralelas.",
   },
   {
     icon: CheckCircle2,
@@ -139,7 +139,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 Tu agenda en LatinVM
               </h2>
               <p className="max-w-md text-base leading-relaxed text-slate-300">
-                Consultá los horarios del estudio, tus reservas y los cupos de tu plan.
+                Consultá los horarios del estudio, tus reservas y las horas de tu plan.
               </p>
             </div>
 

@@ -1,3 +1,4 @@
+import { hourCount } from "@/lib/quota-label";
 import { PageHeader } from "@/components/layout/page-header";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -78,7 +79,7 @@ export default async function SpacesPage({ searchParams }: SpacesPageProps) {
                       Estado
                     </TableHead>
                     <TableHead className="py-3 text-right text-xs font-semibold uppercase tracking-wide">
-                      Cupos/h
+                      Consumo por hora
                     </TableHead>
                     <TableHead className="py-3 text-right text-xs font-semibold uppercase tracking-wide">
                       Mínimo
@@ -116,8 +117,8 @@ export default async function SpacesPage({ searchParams }: SpacesPageProps) {
                             status={space.status as "active" | "inactive" | "maintenance"}
                           />
                         </TableCell>
-                        <TableCell data-label="Cupos/h" className="py-3 text-right tabular-nums text-sm">
-                          {space.hourlyQuotaCost}
+                        <TableCell data-label="Consumo por hora" className="py-3 text-right tabular-nums text-sm">
+                          {hourCount(space.hourlyQuotaCost)} del plan
                         </TableCell>
                         <TableCell data-label="Mínimo" className="py-3 text-right tabular-nums text-sm text-muted-foreground">
                           {space.minBookingHours}h

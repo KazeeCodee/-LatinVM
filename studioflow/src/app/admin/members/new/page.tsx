@@ -23,7 +23,7 @@ export default async function NewMemberPage() {
         <BackLink href="/admin/members" label="Miembros" />
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Nuevo miembro</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Creá el acceso inicial del miembro, asignale su plan y dejá configurado su ciclo inicial de cupos.
+          Creá el acceso inicial del miembro, asignale su plan y configurá su saldo inicial de horas.
         </p>
       </div>
       {planOptions.length ? <MemberForm planOptions={planOptions} /> : (
