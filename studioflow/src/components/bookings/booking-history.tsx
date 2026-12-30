@@ -144,7 +144,7 @@ export function BookingHistory({ items, audience, canCancel, query, page, filter
           {manager && filter === "expired" && (
             <p className="mb-4 text-sm text-muted-foreground">
               Las entregas más recientes aparecen primero. Consultá en{" "}
-              <Link href="/admin/grabaciones" className="font-medium text-primary underline">Grabaciones</Link>{" "}
+              <Link href="/admin/grabaciones?estado=pendientes" className="font-medium text-primary underline">Grabaciones</Link>{" "}
               cuáles conservar, cuáles borrar y el historial de borrados.
             </p>
           )}

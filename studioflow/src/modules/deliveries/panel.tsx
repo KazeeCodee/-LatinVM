@@ -21,7 +21,14 @@ import { canManageDeliveries, deliveryEligible, DELIVERY_DAYS, type DeliverySumm
 import { DeliveryEditor } from "./editor";
 import { bookingDelivery } from "./queries";
 
-type Booking = { id: string; status: string; startsAt: Date; memberEmail: string; memberName: string };
+type Booking = {
+  id: string;
+  status: string;
+  startsAt: Date;
+  memberEmail: string;
+  memberName: string;
+  memberProfileId: string | null;
+};
 type Delivery = DeliverySummary & {
   revision: string;
   folderUrl: string | null;
@@ -116,6 +123,7 @@ function ActiveDelivery({
             revision={delivery.revision}
             current={delivery.folderUrl}
             email={booking.memberEmail}
+            memberProfileId={booking.memberProfileId}
           />
         </details>
       )}
@@ -160,7 +168,7 @@ function Recovery({
           recorded={recorded}
         />
         <Link
-          href={recorded ? "/admin/grabaciones?estado=borradas" : "/admin/grabaciones"}
+          href={recorded ? "/admin/grabaciones?estado=borradas" : "/admin/grabaciones?estado=pendientes"}
           className="inline-block text-sm font-medium text-primary hover:underline"
         >
           Ir al registro de grabaciones
@@ -218,6 +226,8 @@ function Recovery({
             </div>
             <ActionForm action={saveDelivery} className="space-y-3 rounded-lg border bg-muted/30 p-4">
               <Intent bookingId={booking.id} delivery={delivery} action="reactivate" />
+              <input type="hidden" name="recipientId" value={booking.memberProfileId ?? ""} />
+              <input type="hidden" name="recipientEmail" value={booking.memberEmail} />
               <p className="text-sm">
                 Acordá el importe con {booking.memberName}. Cuando recibas el pago, compartí de nuevo la
                 carpeta con el cliente en Drive y reactivá el acceso acá.
@@ -283,7 +293,11 @@ export async function DeliveryPanel({
                 Al publicar, {booking.memberName} tendrá acceso desde esta reserva durante {DELIVERY_DAYS}{" "}
                 días.
               </p>
-              <DeliveryEditor bookingId={booking.id} email={booking.memberEmail} />
+              <DeliveryEditor
+                bookingId={booking.id}
+                email={booking.memberEmail}
+                memberProfileId={booking.memberProfileId}
+              />
             </>
           ) : (
             <p className="text-sm text-muted-foreground">

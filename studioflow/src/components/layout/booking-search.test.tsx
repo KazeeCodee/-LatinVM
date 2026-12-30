@@ -25,4 +25,10 @@ it("busca dentro de la vista de entregas actual y vuelve a la primera página", 
   rerender(<BookingSearch role="admin" />);
   expect(screen.getByRole("search")).toHaveAttribute("action", "/admin/grabaciones");
   expect(fields()).toEqual({ estado: "borradas", q: "Sala" });
+  navigation.query = "";
+  rerender(<BookingSearch role="admin" />);
+  expect(fields()).toEqual({ estado: "publicar", q: "" });
+  navigation.query = "estado=publicadas&q=Camila";
+  rerender(<BookingSearch role="super_admin" />);
+  expect(fields()).toEqual({ estado: "publicadas", q: "Camila" });
 });

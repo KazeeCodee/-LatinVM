@@ -52,7 +52,7 @@ export function AdminDashboard({ data, role, permissions, now, recoveryRequests 
   const canViewAgenda = hasAbility(access, "agenda");
   const deliveryAlerts = [
     { label: "Solicitudes de recuperación", count: recoveryRequests, icon: FolderClock, href: "/admin/bookings?entregas=requests" },
-    { label: "Carpetas de Drive para borrar", count: pendingDriveCleanups, icon: Trash2, href: "/admin/grabaciones" },
+    { label: "Carpetas de Drive para borrar", count: pendingDriveCleanups, icon: Trash2, href: "/admin/grabaciones?estado=pendientes" },
   ].filter(({ count }) => count > 0);
   const stats = [
     { label: "Reservas hoy", value: metrics.bookingsToday, icon: CalendarDays, href: canViewAgenda ? "/admin/calendar?view=day" : "/admin/bookings" },

@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { bookingFilter } from "@/components/bookings/booking-filter";
 import { Input } from "@/components/ui/input";
-import { canManageDeliveries, cleanupView } from "@/modules/deliveries/domain";
+import { canManageDeliveries, recordingView } from "@/modules/deliveries/domain";
 import type { AppRole } from "@/modules/auth/types";
 
 export function BookingSearch({ role }: { role: AppRole }) {
@@ -19,7 +19,7 @@ export function BookingSearch({ role }: { role: AppRole }) {
   return (
     <Form role="search" action={path} className="relative min-w-0 flex-1 max-w-sm">
       {filter !== "all" && <input type="hidden" name="entregas" value={filter} />}
-      {recordings && <input type="hidden" name="estado" value={cleanupView(params?.get("estado"))} />}
+      {recordings && <input type="hidden" name="estado" value={recordingView(params?.get("estado"))} />}
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         key={pathname + query}

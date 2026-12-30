@@ -3,10 +3,12 @@ export const DELIVERY_DAYS = 30;
 export const WARNING_DAYS = 7;
 export const RECOVERY_DAYS = 30;
 export type DeliveryFilter = "all" | "recordings" | "expired" | "requests";
-export type CleanupView = "pendientes" | "recuperables" | "borradas";
+export type RecordingView = "publicar" | "publicadas" | "recuperables" | "pendientes" | "borradas";
 
-export function cleanupView(value: unknown): CleanupView {
-  return value === "recuperables" || value === "borradas" ? value : "pendientes";
+export function recordingView(value: unknown): RecordingView {
+  return value === "publicadas" || value === "pendientes" || value === "recuperables" || value === "borradas"
+    ? value
+    : "publicar";
 }
 
 export type DeliveryDates = {

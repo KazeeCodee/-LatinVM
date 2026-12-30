@@ -2,10 +2,13 @@
 
 ## Publicar la carpeta
 
-1. Creá una carpeta de Google Drive exclusiva para la sesión. En **Compartir**, dejá el acceso general restringido y agregá al cliente como lector. Verificá el correo que aparece en la reserva.
-2. Desde una cuenta de administración o superadministración, entrá en **Reservas**. Buscá al miembro o al espacio y comprobá la fecha y la hora del turno.
-3. Elegí **Agregar enlace**. Está disponible cuando la sesión comenzó y la reserva está confirmada o completada. Pegá el enlace de la carpeta y usá **Comprobar carpeta** para revisar su contenido en Drive. LatinVM valida el formato del enlace. El estudio comprueba el contenido y los permisos.
-4. Elegí **Publicar grabaciones**. La vigencia empieza en ese momento, aunque la sesión haya ocurrido días antes. **Corregir enlace** conserva el vencimiento original. **Retirar entrega** quita la entrega y cualquier solicitud pendiente de esa reserva. Revisá también el acceso de la carpeta anterior en Drive.
+1. Con una cuenta de administración o superadministración, entrá en **Operación → Grabaciones**. Se abre **Para publicar**. Buscá por cliente, correo o espacio y comprobá la fecha y la hora de la sesión.
+2. En la fila de la sesión, elegí **Agregar enlace**. El formulario se abre en la misma fila y muestra el nombre y el correo del cliente. Si falta una reserva sin entrega, verificá que la sesión haya comenzado y esté confirmada o completada. El titular debe tener una cuenta de miembro activa con el mismo correo que su ficha.
+3. Creá una carpeta de Google Drive exclusiva para esa sesión. En **Compartir**, dejá el acceso general restringido y agregá como lector el correo que figura en el formulario.
+4. Pegá el enlace en **Carpeta de Google Drive** y elegí **Comprobar carpeta**. LatinVM valida el formato del enlace. Revisá el contenido y los permisos en Drive antes de continuar.
+5. Elegí **Publicar grabaciones**. Los 30 días de acceso empiezan en ese momento. Se abre **Publicadas** con la entrega y su vencimiento. Para continuar con otra sesión, volvé a **Para publicar**.
+
+También podés publicar desde **Reservas → Agregar enlace**. En la ficha de la reserva, **Corregir enlace** conserva el vencimiento original. **Retirar entrega** quita la entrega mientras sigue vigente. Si cambiás o retirás la entrega, revisá también los permisos de la carpeta anterior en Drive.
 
 ## Qué ve el cliente
 
@@ -26,9 +29,11 @@ El inicio de administración muestra las solicitudes pendientes. Desde **Reserva
 
 ## Registro y borrado en Drive
 
-En **Operación → Grabaciones**, buscá por cliente, correo o espacio. El registro se organiza en tres grupos.
+En **Operación → Grabaciones** podés buscar por cliente, correo o espacio en cada una de las cinco pestañas.
 
-- **Para borrar** reúne las carpetas cuyo plazo de recuperación ya terminó. El inicio de administración muestra cuántas quedan pendientes. Aparecen primero las más antiguas. Si hubo una solicitud sin reactivar, revisala antes de borrar la carpeta.
+- **Para publicar** muestra las sesiones que ya comenzaron y todavía no tienen una entrega.
+- **Publicadas** reúne las entregas con acceso vigente.
+- **Para borrar** reúne las carpetas cuyo plazo de recuperación ya terminó. El aviso **Carpetas de Drive para borrar** del inicio de administración abre esta pestaña. Aparecen primero las más antiguas. Si hubo una solicitud sin reactivar, revisala antes de borrar la carpeta.
 - **En recuperación** muestra las carpetas que hay que conservar y la fecha límite de cada una. Si reactivás una entrega, deja de aparecer acá y comienza su nuevo período de acceso.
 - **Borradas** conserva el enlace privado de cada entrega, la reserva, el cierre y la fecha y el nombre de quien confirmó el borrado. Solo administración y superadministración ven el registro.
 

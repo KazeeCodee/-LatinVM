@@ -3,7 +3,7 @@ import { hasAbility } from "@/lib/permissions/guards";
 import { requireStaffContext } from "@/modules/auth/queries";
 import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { getAdminDashboardData } from "@/modules/dashboard/queries";
-import { countPendingDriveCleanups } from "@/modules/deliveries/cleanup-queries";
+import { countPendingDriveCleanups } from "@/modules/deliveries/registry-queries";
 import { canManageDeliveries } from "@/modules/deliveries/domain";
 import { countRecoveryRequests } from "@/modules/deliveries/queries";
 

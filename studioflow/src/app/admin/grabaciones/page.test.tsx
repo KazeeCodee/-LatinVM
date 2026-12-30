@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({ role: "admin", registry: vi.fn() }));
 vi.mock("@/modules/auth/queries", () => ({
   requireStaffContext: async () => ({ profile: { role: mocks.role } }),
 }));
-vi.mock("@/modules/deliveries/cleanup-queries", () => ({ getCleanupRegistry: mocks.registry }));
+vi.mock("@/modules/deliveries/registry-queries", () => ({ getRecordingRegistry: mocks.registry }));
 vi.mock("@/modules/deliveries/actions", () => ({ saveDelivery: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
@@ -30,8 +30,15 @@ const session = {
 
 async function display(estado: string, row: Record<string, unknown> = {}) {
   mocks.registry.mockResolvedValue({
-    counts: { pendientes: 1, recuperables: 2, borradas: 3 },
-    items: [{ ...session, ...row }],
+    counts: { publicar: 2, publicadas: 1, pendientes: 1, recuperables: 2, borradas: 3 },
+    items: [
+      {
+        ...session,
+        memberProfileId: "owner",
+        memberEmail: "luna@example.com",
+        delivery: { ...session, ...row },
+      },
+    ],
   });
   render(await RecordingsPage({ searchParams: Promise.resolve({ estado, q: " Luna " }) }));
 }
@@ -40,6 +47,55 @@ describe("Registro de grabaciones", () => {
   afterEach(() => {
     mocks.role = "admin";
     mocks.registry.mockReset();
+  });
+  it("abre por defecto las sesiones sin entrega y vincula el enlace al titular de la fila", async () => {
+    const rows = ["luna", "sol"].map((name) => ({
+      bookingId: name,
+      memberName: name,
+      memberProfileId: "owner-" + name,
+      memberEmail: name + "@example.com",
+      spaceName: session.spaceName,
+      startsAt: session.startsAt,
+      delivery: null,
+    }));
+    mocks.registry.mockResolvedValue({
+      counts: { publicar: 2, publicadas: 0, recuperables: 0, pendientes: 1, borradas: 0 },
+      items: rows,
+    });
+    render(await RecordingsPage({ searchParams: Promise.resolve({}) }));
+    expect(mocks.registry).toHaveBeenCalledWith("publicar", "", 1);
+    expect(screen.getByRole("link", { name: /Para publicar/ })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getAllByText("Agregar enlace")[1]);
+    const inputs = screen.getAllByLabelText("Carpeta de Google Drive");
+    expect(inputs[0].id).not.toEqual(inputs[1].id);
+    const form = inputs[1].closest("form")!;
+    const submit = form.querySelector("button")!;
+    expect(submit).toBeDisabled();
+    fireEvent.change(inputs[1], { target: { value: "https://drive.google.com/file/d/FolderTest01" } });
+    expect(submit).toBeDisabled();
+    fireEvent.change(inputs[1], { target: { value: session.folderUrl } });
+    expect(submit).toBeEnabled();
+    expect(Object.fromEntries(new FormData(form))).toMatchObject({
+      intent: "publish",
+      bookingId: "sol",
+      recipientId: "owner-sol",
+      recipientEmail: "sol@example.com",
+      revision: "",
+      origin: "registry",
+      folderUrl: session.folderUrl,
+    });
+  });
+  it("muestra el destino y el vencimiento de las publicadas sin volver a ofrecer el alta", async () => {
+    await display("publicadas");
+    expect(screen.getByText("Grabaciones publicadas")).toBeVisible();
+    expect(screen.getByText(/Acceso hasta el 31\/01\/2026/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Abrir en Drive" })).toHaveAttribute("href", session.folderUrl);
+    expect(screen.getByRole("link", { name: "Gestionar" })).toHaveAttribute(
+      "href",
+      "/admin/bookings/session#entrega",
+    );
+    expect(screen.queryByText("Agregar enlace")).toBeNull();
+    expect(screen.queryByText("Marcar como borrada")).toBeNull();
   });
   it("distingue los plazos y conserva la búsqueda entre estados", async () => {
     await display("recuperables", { requestedAt: new Date("2026-02-15T10:00:00Z") });
@@ -57,7 +113,7 @@ describe("Registro de grabaciones", () => {
     expect(document.body.innerHTML).not.toContain(session.folderUrl);
   });
   it("permite registrar el borrado con confirmación para la sesión correcta", async () => {
-    await display("invalido");
+    await display("pendientes");
     expect(mocks.registry).toHaveBeenCalledWith("pendientes", "Luna", 1);
     expect(screen.getByRole("link", { name: "Abrir en Drive" })).toHaveAttribute("href", session.folderUrl);
     const button = screen.getByRole("button", { name: "Marcar como borrada" });

@@ -55,7 +55,7 @@ describe("AdminDashboard", () => {
     expect(screen.getByRole("link", { name: "Horas esta semana" })).toHaveAttribute("href", "/admin/calendar?view=week");
     expect(screen.getByText("22 h")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Solicitudes de recuperación.*2 pendientes/i })).toHaveAttribute("href", "/admin/bookings?entregas=requests");
-    expect(screen.getByRole("link", { name: /Carpetas de Drive para borrar.*1 pendiente/i })).toHaveAttribute("href", "/admin/grabaciones");
+    expect(screen.getByRole("link", { name: /Carpetas de Drive para borrar.*1 pendiente/i })).toHaveAttribute("href", "/admin/grabaciones?estado=pendientes");
     expect(screen.getByText("Agenda de hoy")).toBeInTheDocument();
     expect(screen.getByText("Ana Perez")).toBeInTheDocument();
     expect(screen.getByText("Uso por espacio")).toBeInTheDocument();
@@ -77,7 +77,7 @@ describe("AdminDashboard", () => {
 
   it("muestra los avisos de grabaciones solo mientras haya pendientes", () => {
     const { rerender } = render(<AdminDashboard {...empty} role="super_admin" pendingDriveCleanups={3} />);
-    expect(screen.getByRole("link", { name: /Carpetas de Drive para borrar.*3 pendientes/i })).toHaveAttribute("href", "/admin/grabaciones");
+    expect(screen.getByRole("link", { name: /Carpetas de Drive para borrar.*3 pendientes/i })).toHaveAttribute("href", "/admin/grabaciones?estado=pendientes");
     expect(screen.queryByText("Solicitudes de recuperación")).toBeNull();
     rerender(<AdminDashboard {...empty} role="super_admin" pendingDriveCleanups={0} />);
     expect(screen.queryByRole("region", { name: "Grabaciones pendientes de revisión" })).toBeNull();

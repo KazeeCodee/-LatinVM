@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { toFormActionError } from "@/lib/form-action-state";
 import { requireAuthenticatedContext } from "@/modules/auth/queries";
 import { changeDelivery } from "./manage";
@@ -20,4 +21,7 @@ export async function saveDelivery(form: FormData) {
   }
   revalidatePath("/member/profile");
   revalidatePath("/admin/grabaciones");
+  if (saved.intent === "publish" && form.get("origin") === "registry") {
+    redirect("/admin/grabaciones?estado=publicadas#entrega-" + saved.bookingId);
+  }
 }

@@ -95,6 +95,28 @@ async function applyChange(form: FormData, actor: AuthenticatedProfile) {
       cleanup || deliveryEligible(booking.status, new Date(booking.starts_at), now),
       "La reserva debe estar confirmada o completada y haber comenzado.",
     );
+    if (intent === "publish" || intent === "update" || intent === "reactivate") {
+      // The form identifies the displayed recipient only. Resolve ownership from the locked booking.
+      const [owner] = await tx.execute<{ id: string; email: string }>(sql`
+        select p.id, p.email from public.bookings b
+        join public.members m on m.id=b.member_id
+        join public.profiles p on p.id=m.profile_id
+        where b.id=${bookingId} and m.status='active' and p.status='active' and p.role='member'
+          and lower(trim(p.email))=lower(trim(m.email))
+        for share of p`);
+      check(
+        owner,
+        "Revisá la cuenta del cliente. Necesita un perfil de miembro activo con el mismo correo que la reserva.",
+      );
+      check(
+        owner.id === form.get("recipientId") &&
+          owner.email.trim().toLowerCase() ===
+            String(form.get("recipientEmail") ?? "")
+              .trim()
+              .toLowerCase(),
+        "Los datos del titular cambiaron. Actualizá la página y verificá a quién compartís la carpeta.",
+      );
+    }
     const [current] = await tx
       .select()
       .from(deliveries)
