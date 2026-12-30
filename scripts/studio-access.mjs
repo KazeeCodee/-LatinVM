@@ -13,6 +13,10 @@ export function studioAccess({ local = false, url } = {}) {
   return {
     pages,
     home: pages.get('/index.html'),
-    redirects: { '/gestion/': target.href, '/admin/': new URL('/admin/web', target).href },
+    redirects: {
+      '/gestion/': target.href,
+      '/admin/': new URL('/admin/web', target).href,
+      '/planes/': new URL('/planes', target).href,
+    },
   };
 }

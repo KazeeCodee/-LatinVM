@@ -26,7 +26,11 @@ test('Ingresar abre el portal desde el menú de todas las páginas públicas', (
 
 test('el Club y la dirección del editor llevan a la misma gestión con permisos distintos', async () => {
   const studio = studioAccess({ url: 'https://gestion.example.org' });
-  assert.deepEqual(studio.redirects, { '/gestion/': 'https://gestion.example.org/', '/admin/': 'https://gestion.example.org/admin/web' });
+  assert.deepEqual(studio.redirects, {
+    '/gestion/': 'https://gestion.example.org/',
+    '/admin/': 'https://gestion.example.org/admin/web',
+    '/planes/': 'https://gestion.example.org/planes',
+  });
   assert.equal(redirects['/admin/'], undefined);
   const club = studio.home.match(/<section id="club"[\s\S]*?<\/section>/)[0];
   assert.match(club, /href="\/gestion\/">Acceso de miembros/);

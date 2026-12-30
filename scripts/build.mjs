@@ -23,7 +23,7 @@ for (const route of routes) {
 }
 const sheets = [
   'home-door', 'home-brands', 'home-tour-portfolio', 'home-tour-gallery',
-  'home-tour-end', 'home-tour-learning', 'home-tour-boards', 'home-tour-entry',
+  'home-tour-end', 'home-tour-learning', 'home-tour-plans', 'home-tour-boards', 'home-tour-entry',
   'home-tour-services', 'reading',
 ];
 const css = await Promise.all(sheets.map(sheet => readFile(join(root, 'src', sheet + '.css'), 'utf8')));

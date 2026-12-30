@@ -2,6 +2,7 @@ import { contact, services } from './content.mjs';
 import { renderTourClub, renderTourCourses } from './home-tour-learning.mjs';
 import { renderTourReviewBoard, renderTourPhotoBoard } from './home-tour-boards.mjs';
 import { renderTourInvestment } from './home-tour-investment.mjs';
+import { renderStudyPlans } from './home-tour-plans.mjs';
 
 export const studioMapsUrl = 'https://www.google.com/maps/search/?api=1&query=LatinVM%20-%20Podcast%20y%20Streaming%20-%20Estudio%20Audiovisual%2C%20Reconquista%20617%2C%20Buenos%20Aires';
 
@@ -49,7 +50,8 @@ function renderClosing() {
 }
 
 export function renderTourEndScenes({ studioAccess = false } = {}) {
-  return [renderTourPhotoBoard(), renderTourClub({ studioAccess }), renderTourCourses(), renderTourReviewBoard(), renderInquiry(), renderClosing()].join('\n');
+  return [renderTourPhotoBoard(), renderTourClub({ studioAccess }), renderTourCourses(), renderTourReviewBoard(), renderInquiry(),
+    ...(studioAccess ? [renderStudyPlans()] : []), renderClosing()].join('\n');
 }
 
 export function renderTourInquiryDialog() {

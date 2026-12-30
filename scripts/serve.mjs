@@ -17,10 +17,18 @@ const catalog = studio.home ? publicCatalog(studio.redirects['/gestion/'])
 const mime = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.mp4':'video/mp4','.ttf':'font/ttf','.woff2':'font/woff2','.json':'application/json'};
 const server = createServer(async (req,res)=>{
   try {
-    const path=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+    const requestUrl = new URL(req.url, 'http://127.0.0.1');
+    const path = decodeURIComponent(requestUrl.pathname);
     if (path === '/api/catalog') return await catalog(req, res);
     if (studio.home && path.startsWith('/admin/')) return res.writeHead(303, { Location: studio.redirects['/admin/'] }).end();
-    const destination = destinations[path.endsWith('/') ? path : path + '/'];
+    const key = path.endsWith('/') ? path : path + '/';
+    const destination = destinations[key];
+    if (key === '/planes/' && destination) {
+      const selected = requestUrl.searchParams.get('tier');
+      const target = new URL(destination);
+      if (selected === 'base' || selected === 'full') target.searchParams.set('tier', selected);
+      return res.writeHead(307, { Location: target.href }).end();
+    }
     if (destination) return res.writeHead(307, { Location: encodeURI(destination) }).end();
     let file=resolve(root,`.${path}`);
     if(file!==root && !file.startsWith(root+sep)) {res.writeHead(403).end();return;}

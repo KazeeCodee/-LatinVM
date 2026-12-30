@@ -1,0 +1,84 @@
+.study-plans {
+  background: radial-gradient(ellipse at 74% 35%, #523155, transparent 65%), #211427;
+}
+.study-plans-copy {
+  width: min(100%, 1260px);
+  margin-inline: auto;
+  padding: clamp(48px, 6vw, 92px) var(--tour-gutter);
+}
+.study-plans .tour-tail-label, .study-renewal { text-align: center; }
+.study-plans h2 { margin: 8px auto 0; font-size: clamp(42px, 5.4vw, 76px); text-align: center; }
+.study-tickets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 32px);
+  margin-block: clamp(26px, 3.2vw, 44px) 22px;
+}
+.study-ticket {
+  --inset: clamp(22px, 2.75vw, 40px);
+  --accent: #964821;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--inset) var(--inset) 0;
+  background: #fcf3e8;
+  color: var(--door-ink);
+  border-radius: 15px;
+  box-shadow: 0 12px 32px #10081544;
+}
+.study-ticket-full { background: #ecdefa; --accent: var(--door-purple); }
+.study-ticket-title { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.study-ticket-title svg { color: var(--accent); width: min(33%, 100px); }
+.study-ticket-title h3 { margin: 0; font-size: clamp(30px, 3vw, 40px); line-height: 1; letter-spacing: -.035em; }
+.study-ticket .study-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-block: 16px 24px;
+  font-size: clamp(15px, 1.4vw, 18px);
+}
+.study-price strong { font-size: clamp(40px, 4.3vw, 60px); line-height: 1.05; letter-spacing: -.046em; }
+.study-ticket ul { display: grid; gap: 11px; margin: 0 0 auto; list-style: none; padding: 0; }
+.study-ticket li {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  font-size: clamp(16px, 1.34vw, 19px);
+  line-height: 1.32;
+}
+.study-ticket li::before {
+  content: '';
+  flex: none;
+  width: .46em;
+  height: .83em;
+  margin: .12em .12em 0 .22em;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.study-ticket-end {
+  margin: var(--inset) calc(-1 * var(--inset)) 0;
+  padding: 21px var(--inset) 25px;
+  border-top: 2px dashed #28133442;
+}
+.study-ticket .door-button {
+  justify-content: space-between;
+  width: 100%;
+  font-size: 17px;
+  padding: 12px 20px;
+  background: var(--door-ink);
+  color: var(--door-paper);
+}
+.study-ticket-full .door-button { background: var(--door-purple); }
+.study-ticket .door-button:hover { color: var(--door-ink); background: var(--door-orange); }
+.study-ticket a:focus-visible { outline-color: var(--accent); }
+.study-ticket .door-button span { font-size: 23px; line-height: 1; }
+.study-renewal { color: #f3e5da; line-height: 1.45; text-wrap: balance; }
+@media (max-width: 760px) {
+  .study-plans-copy { max-width: 550px; padding-block: var(--mobile-section-space); }
+  .study-tickets { grid-template-columns: 1fr; }
+  .study-ticket .study-price { margin-block: 10px 18px; }
+  .study-ticket-end { padding-block: 16px 20px; }
+  .study-renewal { font-size: 15px; }
+}
