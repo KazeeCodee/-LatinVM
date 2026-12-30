@@ -38,7 +38,7 @@ function bookingInput(spaceId: string) {
     memberId,
     spaceId,
     startsAt: "2026-08-03T10:00",
-    endsAt: "2026-08-03T11:00",
+    endsAt: "2026-08-03T12:00",
   };
 }
 
@@ -74,7 +74,7 @@ async function seedBooking({
       duration_hours, hourly_quota_cost, quota_consumed, status, created_by
     ) values (
       ${bookingId}, ${memberId}, ${spaceId}, ${memberPlanId}, ${startsAt}, ${endsAt},
-      1, 1, 1, 'confirmed', ${actorId}
+      2, 1, 2, 'confirmed', ${actorId}
     )
   `;
 }
@@ -116,7 +116,7 @@ describe("concurrent booking creation", () => {
       await sql`
         insert into public.spaces (
           id, name, slug, status, hourly_quota_cost, min_booking_hours, max_booking_hours
-        ) values (${spaceId}, ${slug}, ${slug}, 'active', 1, 1, 8)
+        ) values (${spaceId}, ${slug}, ${slug}, 'active', 1, 2, 8)
         on conflict (id) do nothing
       `;
       await sql`
@@ -179,7 +179,7 @@ describe("concurrent booking creation", () => {
     await sql`update public.member_plans set ends_at = '2026-08-03T13:30:00Z' where id = ${memberPlanId}`;
     await expect(createBooking(bookingInput(firstSpaceId), actor)).rejects.toThrow(/vigencia/);
     await expect(createBooking({
-      ...bookingInput(firstSpaceId), startsAt: "2026-08-01T07:00", endsAt: "2026-08-01T08:00",
+      ...bookingInput(firstSpaceId), startsAt: "2026-08-01T06:00", endsAt: "2026-08-01T08:00",
     }, actor)).rejects.toThrow(/futuro/);
   });
 
@@ -200,7 +200,7 @@ describe("concurrent booking creation", () => {
   });
 
   it("allows only one request to consume the last quota", async () => {
-    await resetMemberPlan(1);
+    await resetMemberPlan(2);
     const { createBooking } = await import("@/services/bookings/create-booking");
 
     const results = await Promise.allSettled([
@@ -214,21 +214,21 @@ describe("concurrent booking creation", () => {
       from public.member_plans
       where id = ${memberPlanId}
     `;
-    expect(quota).toMatchObject({ quota_total: 1, quota_used: 1, quota_remaining: 0 });
+    expect(quota).toMatchObject({ quota_total: 2, quota_used: 2, quota_remaining: 0 });
   });
 
   it("refunds a concurrently cancelled booking only once", async () => {
     await resetMemberPlan(10);
     await sql`
       update public.member_plans
-      set quota_used = 1, quota_remaining = 9
+      set quota_used = 2, quota_remaining = 8
       where id = ${memberPlanId}
     `;
     await seedBooking({
       bookingId: firstBookingId,
       spaceId: firstSpaceId,
       startsAt: "2026-08-03T13:00:00Z",
-      endsAt: "2026-08-03T14:00:00Z",
+      endsAt: "2026-08-03T15:00:00Z",
     });
     const { cancelBooking } = await import("@/services/bookings/cancel-booking");
 
@@ -249,30 +249,30 @@ describe("concurrent booking creation", () => {
     await resetMemberPlan(10);
     await sql`
       update public.member_plans
-      set quota_used = 2, quota_remaining = 8
+      set quota_used = 4, quota_remaining = 6
       where id = ${memberPlanId}
     `;
     await seedBooking({
       bookingId: firstBookingId,
       spaceId: firstSpaceId,
       startsAt: "2026-08-03T11:00:00Z",
-      endsAt: "2026-08-03T12:00:00Z",
+      endsAt: "2026-08-03T13:00:00Z",
     });
     await seedBooking({
       bookingId: secondBookingId,
       spaceId: firstSpaceId,
-      startsAt: "2026-08-03T12:00:00Z",
-      endsAt: "2026-08-03T13:00:00Z",
+      startsAt: "2026-08-03T13:00:00Z",
+      endsAt: "2026-08-03T15:00:00Z",
     });
     const { rescheduleBooking } = await import("@/services/bookings/reschedule-booking");
 
     const results = await Promise.allSettled([
       rescheduleBooking(
-        { bookingId: firstBookingId, startsAt: "2026-08-03T15:00", endsAt: "2026-08-03T16:00" },
+        { bookingId: firstBookingId, startsAt: "2026-08-03T15:00", endsAt: "2026-08-03T17:00" },
         actor,
       ),
       rescheduleBooking(
-        { bookingId: secondBookingId, startsAt: "2026-08-03T15:00", endsAt: "2026-08-03T16:00" },
+        { bookingId: secondBookingId, startsAt: "2026-08-03T15:00", endsAt: "2026-08-03T17:00" },
         actor,
       ),
     ]);
@@ -363,6 +363,6 @@ describe("concurrent booking creation", () => {
       where id = ${memberPlanId}`;
     expect((await cancelBooking({ bookingId: booking.id }, actor)).refundedQuota).toBe(false);
     const [plan] = await sql`select quota_remaining from public.member_plans where id = ${memberPlanId}`;
-    expect(plan.quota_remaining).toBe(9);
+    expect(plan.quota_remaining).toBe(8);
   });
 });

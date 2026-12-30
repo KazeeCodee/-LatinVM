@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   createStudioFlowTestKit,
   getFutureStudioDateForWeekday,
@@ -43,7 +43,23 @@ test("alta de miembro desde admin crea acceso y plan inicial", async ({ page }, 
   }
 });
 
-test("miembro reserva un espacio y consume horas", async ({ page }, testInfo) => {
+async function selectTwoHourSession(page: Page, spaceName: string, date: string) {
+  await page.goto("/member/bookings/new");
+  await page.getByRole("button", { name: `Ver espacio ${spaceName}`, exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const button = (name: string) => dialog.getByRole("button", { name, exact: true });
+  const day = dialog.locator(`button[data-date="${date}"]`);
+  await expect(dialog.locator("button[data-date]").first()).toBeVisible();
+  if (!(await day.isVisible())) {
+    await button("Siguiente semana").click();
+  }
+  await day.click();
+  await expect(dialog.getByText("2 horas", { exact: true })).toBeVisible();
+  await expect(button("Restar una hora")).toBeDisabled();
+  return button;
+}
+
+test("miembro reserva el mínimo de dos horas y consume el cupo correspondiente", async ({ page }, testInfo) => {
   const kit = await createStudioFlowTestKit(testInfo);
 
   try {
@@ -53,15 +69,9 @@ test("miembro reserva un espacio y consume horas", async ({ page }, testInfo) =>
     const slot = getFutureStudioSlot({ daysFromNow: 3, durationHours: 2, startHour: 10 });
 
     await kit.login(page, member.email, member.password);
-    await page.goto("/member/bookings/new");
-    await page.locator("#spaceId").selectOption(space.id);
-    await page.locator("#date").selectOption(slot.startsAtInput.slice(0, 10));
-    await page.locator("#duration").selectOption("2");
-    await expect(
-      page.locator("#startTime").locator(`option[value="${slot.startsAtInput.slice(11, 16)}"]`),
-    ).toBeAttached();
-    await page.locator("#startTime").selectOption(slot.startsAtInput.slice(11, 16));
-    await page.getByRole("button", { name: /confirmar.*reserva/i }).click();
+    const button = await selectTwoHourSession(page, space.name, slot.startsAtInput.slice(0, 10));
+    await button(slot.startsAtInput.slice(11, 16)).click();
+    await button("Confirmar reserva").click();
     await expect(page).toHaveURL(/\/member\/bookings$/, {
       timeout: 20_000,
     });
@@ -91,11 +101,11 @@ test("miembro reserva un espacio y consume horas", async ({ page }, testInfo) =>
   }
 });
 
-test("miembro reserva dentro del segundo de dos rangos separados", async ({ page }, testInfo) => {
+test("miembro amplía a tres horas según su saldo y reserva en el segundo rango disponible", async ({ page }, testInfo) => {
   const kit = await createStudioFlowTestKit(testInfo);
 
   try {
-    const plan = await kit.createPlan({ quotaAmount: 10 });
+    const plan = await kit.createPlan({ quotaAmount: 7 });
     const space = await kit.createSpace({
       hourlyQuotaCost: 2,
       availabilityRules: [
@@ -103,26 +113,28 @@ test("miembro reserva dentro del segundo de dos rangos separados", async ({ page
         { dayOfWeek: 1, startTime: "14:00", endTime: "22:00" },
       ],
     });
-    const member = await kit.createMember({ planId: plan.id, quotaTotal: 10 });
+    const member = await kit.createMember({ planId: plan.id, quotaTotal: 7 });
     const monday = getFutureStudioDateForWeekday({ dayOfWeek: 1, minDaysFromNow: 3 });
 
     await kit.login(page, member.email, member.password);
-    await page.goto("/member/bookings/new");
-    await page.locator("#spaceId").selectOption(space.id);
-    await page.locator("#date").selectOption(monday);
-    await page.locator("#duration").selectOption("2");
-
-    const startTime = page.locator("#startTime");
-    await expect(startTime.locator('option[value="10:00"]')).toBeAttached();
-    await expect(startTime.locator('option[value="14:00"]')).toBeAttached();
+    const button = await selectTwoHourSession(page, space.name, monday);
+    await expect(button("10:00")).toBeEnabled();
+    await expect(button("14:00")).toBeEnabled();
     for (const unavailable of ["11:00", "12:00", "13:00", "21:00"]) {
-      await expect(startTime.locator(`option[value="${unavailable}"]`)).toHaveCount(0);
+      await expect(button(unavailable)).toHaveCount(0);
     }
 
-    await startTime.selectOption("14:00");
-    await page.getByRole("button", { name: /confirmar.*reserva/i }).click();
+    await button("Sumar una hora").click();
+    await expect(page.getByRole("dialog").getByText("3 horas", { exact: true })).toBeVisible();
+    await expect(button("Sumar una hora")).toBeDisabled();
+    await expect(button("09:00")).toBeEnabled();
+    await expect(button("10:00")).toHaveCount(0);
+    await expect(button("19:00")).toBeEnabled();
+    await expect(button("20:00")).toHaveCount(0);
+    await button("14:00").click();
+    await button("Confirmar reserva").click();
     await expect(page).toHaveURL(/\/member\/bookings$/, { timeout: 20_000 });
-    await expect.poll(async () => (await kit.getMemberPlan(member.memberPlanId))?.quotaRemaining).toBe(6);
+    await expect.poll(async () => (await kit.getMemberPlan(member.memberPlanId))?.quotaRemaining).toBe(1);
   } finally {
     await kit.cleanup();
   }

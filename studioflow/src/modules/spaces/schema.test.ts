@@ -5,11 +5,23 @@ const baseSpace = {
   name: "Estudio A",
   slug: "estudio-a",
   hourlyQuotaCost: 1,
-  minBookingHours: 1,
+  minBookingHours: 2,
   maxBookingHours: 4,
 };
 
 describe("spaceSchema", () => {
+  it("usa dos horas por defecto y admite mínimos superiores", () => {
+    expect(spaceSchema.parse({ ...baseSpace, minBookingHours: undefined }).minBookingHours).toBe(2);
+    expect(spaceSchema.parse({ ...baseSpace, minBookingHours: "3" }).minBookingHours).toBe(3);
+  });
+
+  it.each([[1, 4], [2, 1], [2.5, 4], [3, 2]])(
+    "rechaza los límites de reserva de %s a %s horas",
+    (minBookingHours, maxBookingHours) => {
+      expect(spaceSchema.safeParse({ ...baseSpace, minBookingHours, maxBookingHours }).success).toBe(false);
+    },
+  );
+
   it("requiere costo horario entero mayor o igual a 1", () => {
     const result = spaceSchema.safeParse(baseSpace);
 

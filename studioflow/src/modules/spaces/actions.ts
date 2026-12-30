@@ -37,10 +37,29 @@ function readStringArray(formData: FormData, key: string): string[] {
   return formData.getAll(key).map(String).filter(Boolean);
 }
 
+function parseSpaceFields(formData: FormData) {
+  const name = String(formData.get("name") ?? "");
+  return spaceSchema.parse({
+    name,
+    slug: slugify(name),
+    description: formData.get("description"),
+    galleryUrls: readStringArray(formData, "galleryUrls"),
+    videoLinks: readStringArray(formData, "videoLinks"),
+    capacity: formData.get("capacity"),
+    status: formData.get("status"),
+    hourlyQuotaCost: formData.get("hourlyQuotaCost"),
+    minBookingHours: formData.get("minBookingHours"),
+    maxBookingHours: formData.get("maxBookingHours"),
+    availabilityRules: parseAvailabilityRulesField(formData.get("availabilityRules")).filter(
+      (rule) => rule.isActive,
+    ),
+  });
+}
 
 function revalidateSpacePaths(spaceId?: string) {
   revalidatePath("/admin/spaces");
   revalidatePath("/admin/spaces/new");
+  revalidatePath("/member/bookings/new");
 
   if (spaceId) {
     revalidatePath(`/admin/spaces/${spaceId}`);
@@ -85,30 +104,13 @@ export async function createSpaceAction(
   try {
     const imageFile = formData.get("imageFile");
     await assertSpaceUploadRateLimit(profile.id, imageFile);
-    const name = String(formData.get("name") ?? "");
-    const slug = slugify(name);
+    const input = parseSpaceFields(formData);
     const imageUrl = await resolveSpaceImageUrl({
       file: imageFile as File | null,
       removeImage: false,
-      slug,
+      slug: input.slug,
     });
-    const availabilityRules = parseAvailabilityRulesField(formData.get("availabilityRules")).filter(
-      (rule) => rule.isActive,
-    );
-    const input = spaceSchema.parse({
-      name,
-      slug,
-      description: formData.get("description"),
-      imageUrl: imageUrl ?? "",
-      galleryUrls: readStringArray(formData, "galleryUrls"),
-      videoLinks: readStringArray(formData, "videoLinks"),
-      capacity: formData.get("capacity"),
-      status: formData.get("status"),
-      hourlyQuotaCost: formData.get("hourlyQuotaCost"),
-      minBookingHours: formData.get("minBookingHours"),
-      maxBookingHours: formData.get("maxBookingHours"),
-      availabilityRules,
-    });
+    input.imageUrl = spaceSchema.shape.imageUrl.parse(imageUrl ?? "");
 
     const db = getDb();
     const values = buildSpaceWriteValues(input);
@@ -160,35 +162,18 @@ export async function updateSpaceAction(formData: FormData) {
   const imageFile = formData.get("imageFile");
   await assertSpaceUploadRateLimit(profile.id, imageFile);
   const spaceId = String(formData.get("spaceId") ?? "");
-  const name = String(formData.get("name") ?? "");
-  const slug = slugify(name);
+  if (!spaceId) {
+    throw new FormFeedbackError("Falta el espacio a actualizar.");
+  }
+
+  const input = parseSpaceFields(formData);
   const imageUrl = await resolveSpaceImageUrl({
     currentImageUrl: String(formData.get("currentImageUrl") ?? "").trim() || null,
     file: imageFile as File | null,
     removeImage: formData.get("removeImage") === "on",
-    slug,
+    slug: input.slug,
   });
-  const availabilityRules = parseAvailabilityRulesField(formData.get("availabilityRules")).filter(
-    (rule) => rule.isActive,
-  );
-  const input = spaceSchema.parse({
-    name,
-    slug,
-    description: formData.get("description"),
-    imageUrl: imageUrl ?? "",
-    galleryUrls: readStringArray(formData, "galleryUrls"),
-    videoLinks: readStringArray(formData, "videoLinks"),
-    capacity: formData.get("capacity"),
-    status: formData.get("status"),
-    hourlyQuotaCost: formData.get("hourlyQuotaCost"),
-    minBookingHours: formData.get("minBookingHours"),
-    maxBookingHours: formData.get("maxBookingHours"),
-    availabilityRules,
-  });
-
-  if (!spaceId) {
-    throw new FormFeedbackError("Falta el espacio a actualizar.");
-  }
+  input.imageUrl = spaceSchema.shape.imageUrl.parse(imageUrl ?? "");
 
   const db = getDb();
   const values = buildSpaceWriteValues(input);

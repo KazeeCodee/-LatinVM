@@ -3,6 +3,7 @@ type ContentSecurityPolicyInput = {
   nonce: string;
   supabaseUrl: string;
   websiteEditor?: boolean;
+  spaceGallery?: boolean;
 };
 
 type ApplySecurityHeadersInput = {
@@ -22,6 +23,7 @@ export function buildContentSecurityPolicy({
   nonce,
   supabaseUrl,
   websiteEditor,
+  spaceGallery,
 }: ContentSecurityPolicyInput) {
   const supabaseOrigin = new URL(supabaseUrl).origin;
   const supabaseWebSocketOrigin = supabaseOrigin.replace(/^http/, "ws");
@@ -30,7 +32,8 @@ export function buildContentSecurityPolicy({
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDevelopment ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data: ${supabaseOrigin} https://img.youtube.com` +
-      (websiteEditor ? " https:" + (isDevelopment ? " http://127.0.0.1:4173" : "") : ""),
+      (websiteEditor || spaceGallery ? " https:" : "") +
+      (websiteEditor && isDevelopment ? " http://127.0.0.1:4173" : ""),
     `connect-src 'self' ${supabaseOrigin} ${supabaseWebSocketOrigin}${isDevelopment ? " ws:" : ""}`,
     "font-src 'self' data:",
     "frame-src https://www.youtube.com",

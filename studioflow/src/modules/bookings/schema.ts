@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MIN_BOOKING_HOURS } from "@/lib/booking-duration";
 import { getSafeInternalPath } from "@/lib/safe-redirect";
 
 const optionalBookingRedirectSchema = z
@@ -12,7 +13,7 @@ const optionalBookingRedirectSchema = z
 
 export const bookingAvailabilityQuerySchema = z.object({
   date: z.iso.date().refine((date) => date >= "1000-01-01" && date < "9999-12-31"),
-  durationHours: z.coerce.number().int().min(1).max(24),
+  durationHours: z.coerce.number().int().min(MIN_BOOKING_HOURS).max(24),
 });
 
 const studioDateTime = z.iso.datetime({ local: true, precision: -1, error: "Ingresá una fecha y hora válidas." })

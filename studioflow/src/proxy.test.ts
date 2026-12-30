@@ -62,6 +62,19 @@ describe("proxy security headers", () => {
     ).toContain("nonce-");
   });
 
+  it("admite imágenes HTTPS de la galería en Reservar y conserva las restricciones en los demás portales", async () => {
+    const { proxy } = await import("@/proxy");
+    for (const path of ["/member/bookings/new", "/member/spaces/abc", "/member/bookings", "/estudiante", "/login"]) {
+      const response = await proxy(new NextRequest("https://studioflow.test" + path, {
+        headers: { cookie: "sb-project-auth-token=session" },
+      }));
+      const policy = response.headers.get("content-security-policy")!;
+      const images = policy.split(";").find((value) => value.trim().startsWith("img-src"))!;
+      expect(images.split(" ").includes("https:")).toBe(path === "/member/bookings/new" || path === "/member/spaces/abc");
+      expect(policy).toContain("frame-src https://www.youtube.com;");
+    }
+  });
+
   it("aplica headers al redirect de una ruta admin sin sesion", async () => {
     const { proxy } = await import("@/proxy");
     const response = await proxy(new NextRequest("https://studioflow.test/admin"));

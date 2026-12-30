@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MIN_BOOKING_HOURS } from "@/lib/booking-duration";
 import {
   CalendarDays,
   ChevronRight,
@@ -32,7 +33,7 @@ type MemberOverviewProps = {
 export function MemberOverview({ data, expiring = [] }: MemberOverviewProps) {
   const plan = data.activePlan;
   const expired = Boolean(plan && plan.endsAt <= new Date());
-  const canBook = Boolean(plan && !expired && plan.quotaRemaining > 0);
+  const canBook = Boolean(plan && !expired && plan.quotaRemaining >= MIN_BOOKING_HOURS);
   const quotaUsed = plan?.quotaUsed ?? 0;
   const quotaTotal = plan?.quotaTotal ?? 0;
 
@@ -201,6 +202,7 @@ export function MemberOverview({ data, expiring = [] }: MemberOverviewProps) {
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {canBook ? "Verificamos el horario y tu saldo de horas antes de confirmar."
                     : !plan || expired ? "Necesitás un plan vigente para reservar."
+                    : plan.quotaRemaining > 0 ? `Te queda 1 hora. El mínimo por reserva es de ${MIN_BOOKING_HOURS} horas.`
                     : "Agotaste las horas de este ciclo. Consultá al equipo del estudio."}
                 </p>
               </div>
@@ -209,10 +211,11 @@ export function MemberOverview({ data, expiring = [] }: MemberOverviewProps) {
             <div className="grid gap-2.5 pt-1 sm:grid-cols-2">
               {canBook && (
                 <Button asChild className="rounded-xl">
-                  <Link href="/member/bookings/new">
+                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Load the gallery's document-level image policy. */}
+                  <a href="/member/bookings/new">
                     <Sparkles className="mr-2 size-4" />
                     Reservar ahora
-                  </Link>
+                  </a>
                 </Button>
               )}
               <Button asChild variant="outline" className="rounded-xl">

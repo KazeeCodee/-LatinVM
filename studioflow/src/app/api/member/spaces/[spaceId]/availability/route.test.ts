@@ -43,10 +43,10 @@ describe("GET /api/member/spaces/[spaceId]/availability", () => {
     expect(await response.json()).toEqual({ startTimes: ["08:00", "14:00"] });
   });
 
-  it("responde 400 cuando la consulta es invalida", async () => {
+  it.each(["date=06-04-2026&durationHours=0", "date=2026-04-06&durationHours=1"])("responde 400 para %s", async (query) => {
     const { GET } = await import("@/app/api/member/spaces/[spaceId]/availability/route");
 
-    const response = await GET(createRequest("date=06-04-2026&durationHours=0"), context);
+    const response = await GET(createRequest(query), context);
 
     expect(response.status).toBe(400);
     expect(getAvailableStartTimesForSpace).not.toHaveBeenCalled();

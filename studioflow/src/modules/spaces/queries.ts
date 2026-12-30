@@ -2,12 +2,13 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
+import { minimumBookingHours } from "@/lib/booking-duration";
 import { bookings, spaceAvailabilityRules, spaceBlocks, spaces } from "@/lib/db/schema";
 
 export async function listSpaces() {
   const db = getDb();
 
-  return db
+  const rows = await db
     .select({
       id: spaces.id,
       name: spaces.name,
@@ -25,33 +26,9 @@ export async function listSpaces() {
     })
     .from(spaces)
     .orderBy(desc(spaces.createdAt));
+
+  return rows.map((space) => ({ ...space, minBookingHours: minimumBookingHours(space.minBookingHours) }));
 }
-
-/** Public-facing list of spaces for the member portal — only active spaces */
-export async function listPublicSpaces() {
-  const db = getDb();
-
-  return db
-    .select({
-      id: spaces.id,
-      name: spaces.name,
-      slug: spaces.slug,
-      description: spaces.description,
-      status: spaces.status,
-      imageUrl: spaces.imageUrl,
-      galleryUrls: spaces.galleryUrls,
-      videoLinks: spaces.videoLinks,
-      hourlyQuotaCost: spaces.hourlyQuotaCost,
-      minBookingHours: spaces.minBookingHours,
-      maxBookingHours: spaces.maxBookingHours,
-      capacity: spaces.capacity,
-      createdAt: spaces.createdAt,
-    })
-    .from(spaces)
-    .where(eq(spaces.status, "active"))
-    .orderBy(spaces.name);
-}
-
 
 export async function getSpaceDetail(spaceId: string) {
   if (!z.guid().safeParse(spaceId).success) notFound();
@@ -113,66 +90,13 @@ export async function getSpaceDetail(spaceId: string) {
 
   return {
     ...detail,
+    minBookingHours: minimumBookingHours(detail.minBookingHours),
     deleteSummary: {
       canDelete: bookingCount === 0,
       bookingCount,
     },
     availability,
     blocks,
-  };
-}
-
-/**
- * Like getSpaceDetail but returns notFound() if the space is not active.
- * Used by the member portal — members should only see active spaces.
- */
-export async function getPublicSpaceDetail(spaceId: string) {
-  if (!z.guid().safeParse(spaceId).success) notFound();
-  const db = getDb();
-
-  const [space] = await db
-    .select({
-      id: spaces.id,
-      name: spaces.name,
-      slug: spaces.slug,
-      description: spaces.description,
-      imageUrl: spaces.imageUrl,
-      galleryUrls: spaces.galleryUrls,
-      videoLinks: spaces.videoLinks,
-      capacity: spaces.capacity,
-      status: spaces.status,
-      hourlyQuotaCost: spaces.hourlyQuotaCost,
-      minBookingHours: spaces.minBookingHours,
-      maxBookingHours: spaces.maxBookingHours,
-    })
-    .from(spaces)
-    .where(and(eq(spaces.id, spaceId), eq(spaces.status, "active")))
-    .limit(1);
-
-  if (!space) {
-    notFound();
-  }
-
-  const availability = await db
-    .select({
-      id: spaceAvailabilityRules.id,
-      dayOfWeek: spaceAvailabilityRules.dayOfWeek,
-      startTime: spaceAvailabilityRules.startTime,
-      endTime: spaceAvailabilityRules.endTime,
-      isActive: spaceAvailabilityRules.isActive,
-    })
-    .from(spaceAvailabilityRules)
-    .where(
-      and(
-        eq(spaceAvailabilityRules.spaceId, space.id),
-        eq(spaceAvailabilityRules.isActive, true),
-      ),
-    )
-    .orderBy(asc(spaceAvailabilityRules.dayOfWeek));
-
-  return {
-    ...space,
-    availability,
   };
 }
 

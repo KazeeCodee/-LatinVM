@@ -13,13 +13,14 @@ describe("buildSpaceWriteValues", () => {
       videoLinks: [],
       status: "active",
       hourlyQuotaCost: 2,
-      minBookingHours: 1,
+      minBookingHours: 3,
       maxBookingHours: 4,
       availabilityRules: [],
     });
 
     expect(result.imageUrl).toBeNull();
     expect(result.capacity).toBeNull();
+    expect(result.minBookingHours).toBe(3);
     expect(result.slug).toBe("sala-podcast");
   });
 });

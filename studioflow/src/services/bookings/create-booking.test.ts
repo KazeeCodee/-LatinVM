@@ -40,6 +40,19 @@ describe("createBooking", () => {
     role: "admin",
     status: "active",
   };
+  const input = {
+    memberId: "00000000-0000-4000-8000-000000000202",
+    spaceId: "00000000-0000-4000-8000-000000000203",
+    startsAt: "2026-08-03T10:00",
+    endsAt: "2026-08-03T12:00",
+  };
+  const plan = {
+    id: "plan-1",
+    startsAt: new Date("2026-08-01T00:00:00Z"),
+    endsAt: new Date("2026-09-01T00:00:00Z"),
+    quotaUsed: 0,
+    quotaRemaining: 10,
+  };
 
   afterEach(() => { vi.useRealTimers(); });
 
@@ -47,13 +60,7 @@ describe("createBooking", () => {
     vi.clearAllMocks();
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-08-01T12:00:00Z"));
-    getActiveMemberPlan.mockResolvedValue({
-      id: "plan-1",
-      startsAt: new Date("2026-08-01T00:00:00Z"),
-      endsAt: new Date("2026-09-01T00:00:00Z"),
-      quotaUsed: 0,
-      quotaRemaining: 10,
-    });
+    getActiveMemberPlan.mockResolvedValue(plan);
     getSpaceBookingContext.mockResolvedValue({
       id: "00000000-0000-4000-8000-000000000203",
       status: "active",
@@ -74,18 +81,48 @@ describe("createBooking", () => {
     getOverlappingSpaceBlocks.mockResolvedValue([]);
   });
 
+  it("rechaza una hora aun si el espacio conserva un mínimo anterior", async () => {
+    const { createBooking } = await import("@/services/bookings/create-booking");
+
+    await expect(
+      createBooking({ ...input, endsAt: "2026-08-03T11:00" }, actor),
+    ).rejects.toThrow(/2 horas/i);
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it("rechaza dos horas si solo queda una de saldo", async () => {
+    const { createBooking } = await import("@/services/bookings/create-booking");
+    getActiveMemberPlan.mockResolvedValueOnce({ ...plan, quotaRemaining: 1 });
+
+    await expect(createBooking(input, actor)).rejects.toThrow(/horas suficientes/i);
+    expect(tx.update).not.toHaveBeenCalled();
+    expect(tx.insert).not.toHaveBeenCalled();
+  });
+
+  it.each([2, 3, 4, 8])("acepta %i horas con saldo justo", async (durationHours) => {
+    const { createBooking } = await import("@/services/bookings/create-booking");
+    getActiveMemberPlan.mockResolvedValueOnce({ ...plan, quotaRemaining: durationHours });
+
+    await createBooking({ ...input, endsAt: `2026-08-03T${10 + durationHours}:00` }, actor);
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({ durationHours, quotaConsumed: durationHours }),
+    );
+  });
+
+  it("respeta el máximo de horas del espacio aunque alcance el saldo", async () => {
+    const { createBooking } = await import("@/services/bookings/create-booking");
+
+    await expect(
+      createBooking({ ...input, endsAt: "2026-08-03T19:00" }, actor),
+    ).rejects.toThrow(/l.mites del espacio/i);
+    expect(tx.update).not.toHaveBeenCalled();
+    expect(tx.insert).not.toHaveBeenCalled();
+  });
+
   it("abre la transaccion antes de leer plan, espacio y disponibilidad", async () => {
     const { createBooking } = await import("@/services/bookings/create-booking");
 
-    await createBooking(
-      {
-        memberId: "00000000-0000-4000-8000-000000000202",
-        spaceId: "00000000-0000-4000-8000-000000000203",
-        startsAt: "2026-08-03T10:00",
-        endsAt: "2026-08-03T11:00",
-      },
-      actor,
-    );
+    await createBooking(input, actor);
 
     expect(transaction).toHaveBeenCalledTimes(1);
     expect(transaction.mock.invocationCallOrder[0]).toBeLessThan(

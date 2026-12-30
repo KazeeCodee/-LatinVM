@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MIN_BOOKING_HOURS, minimumBookingHours } from "@/lib/booking-duration";
 import { hourCount } from "@/lib/quota-label";
 import { calculateBookingQuota } from "@/services/bookings/calculate-booking-quota";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -50,6 +51,8 @@ export function SpaceForm({
   children,
 }: SpaceFormProps) {
   const [rate, setRate] = useState(defaultValues?.hourlyQuotaCost ?? 1);
+  const initialMinimum = minimumBookingHours(defaultValues?.minBookingHours ?? MIN_BOOKING_HOURS);
+  const [minimum, setMinimum] = useState(initialMinimum);
   return (
     <Card className="rounded-xl border-border">
       <CardHeader className="border-b border-border/60 pb-4">
@@ -131,7 +134,7 @@ export function SpaceForm({
                 />
                 <p id="hour-rate-help" className="text-xs text-muted-foreground" aria-live="polite">
                   {Number.isInteger(rate) && rate > 0
-                    ? `Una reserva de 2 horas descuenta ${hourCount(calculateBookingQuota({ durationHours: 2, hourlyQuotaCost: rate }))} del plan.`
+                    ? `Una reserva de ${hourCount(minimum)} descuenta ${hourCount(calculateBookingQuota({ durationHours: minimum, hourlyQuotaCost: rate }))} del plan.`
                     : "Ingresá un número entero a partir de 1."}
                 </p>
               </div>
@@ -142,10 +145,18 @@ export function SpaceForm({
                   id="minBookingHours"
                   name="minBookingHours"
                   type="number"
-                  min={1}
-                  defaultValue={defaultValues?.minBookingHours ?? 1}
+                  min={MIN_BOOKING_HOURS}
+                  defaultValue={initialMinimum}
+                  aria-describedby="minimum-hours-help"
+                  onChange={(event) => {
+                    const hours = event.currentTarget.valueAsNumber;
+                    setMinimum(Number.isInteger(hours) ? minimumBookingHours(hours) : MIN_BOOKING_HOURS);
+                  }}
                   required
                 />
+                <p id="minimum-hours-help" className="text-xs text-muted-foreground">
+                  Todas las reservas deben durar al menos {MIN_BOOKING_HOURS} horas.
+                </p>
               </div>
 
               <div className="space-y-2 md:col-span-2">
@@ -154,8 +165,8 @@ export function SpaceForm({
                   id="maxBookingHours"
                   name="maxBookingHours"
                   type="number"
-                  min={1}
-                  defaultValue={defaultValues?.maxBookingHours ?? 4}
+                  min={minimum}
+                  defaultValue={Math.max(initialMinimum, defaultValues?.maxBookingHours ?? 4)}
                   required
                 />
               </div>

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthenticatedProfile } from "@/modules/auth/types";
 
 const getBookingForReschedule = vi.fn();
@@ -63,7 +63,10 @@ describe("rescheduleBooking", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-04-02T08:00:00Z"));
     tx.update
+      .mockReset()
       .mockImplementationOnce(() => ({ set: bookingUpdateSet }))
       .mockImplementationOnce(() => ({ set: memberPlanUpdateSet }));
     getBookingForReschedule.mockResolvedValue({
@@ -115,10 +118,25 @@ describe("rescheduleBooking", () => {
     getOverlappingSpaceBlocks.mockResolvedValue([]);
   });
 
-  it("reprograma con reintegro previo cuando sigue fuera del cutoff", async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-04-02T08:00:00Z"));
+  afterEach(() => { vi.useRealTimers(); });
 
+  it("rechaza reprogramar a una hora antes de modificar la reserva o su saldo", async () => {
+    const { rescheduleBooking } = await import("@/services/bookings/reschedule-booking");
+
+    await expect(
+      rescheduleBooking(
+        {
+          bookingId: "booking-1",
+          startsAt: "2026-04-04T15:00",
+          endsAt: "2026-04-04T16:00",
+        },
+        actor,
+      ),
+    ).rejects.toThrow(/2 horas/i);
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it("reprograma con reintegro previo cuando sigue fuera del cutoff", async () => {
     const { rescheduleBooking } = await import("@/services/bookings/reschedule-booking");
     await rescheduleBooking(
       {
@@ -136,14 +154,9 @@ describe("rescheduleBooking", () => {
         quotaUsed: 7,
       }),
     );
-
-    vi.useRealTimers();
   });
 
   it("bloquea y relee la reserva dentro de la transaccion", async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-04-02T08:00:00Z"));
-
     const { rescheduleBooking } = await import("@/services/bookings/reschedule-booking");
     await rescheduleBooking(
       {
@@ -158,7 +171,6 @@ describe("rescheduleBooking", () => {
       getBookingForReschedule.mock.invocationCallOrder[0],
     );
     expect(getBookingForReschedule).toHaveBeenCalledWith("booking-1", tx);
-    vi.useRealTimers();
   });
 
   it("bloquea la reprogramacion si un miembro intenta operar sobre otra reserva", async () => {

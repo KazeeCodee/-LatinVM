@@ -34,10 +34,12 @@ export async function proxy(request: NextRequest) {
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const galleryPath = pathname === "/login" ? request.nextUrl.searchParams.get("next")?.split("?")[0] : pathname;
   const contentSecurityPolicy = buildContentSecurityPolicy({
     isDevelopment: process.env.NODE_ENV === "development",
     nonce,
     supabaseUrl,
+    spaceGallery: galleryPath === "/member/bookings/new" || galleryPath === "/member/spaces" || galleryPath?.startsWith("/member/spaces/"),
     websiteEditor: pathname === "/admin/web" || (pathname === "/login" && request.nextUrl.searchParams.get("next") === "/admin/web"),
   });
   const reportOnly = process.env.CSP_REPORT_ONLY === "true";

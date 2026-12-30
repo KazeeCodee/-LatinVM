@@ -1,3 +1,4 @@
+import { MIN_BOOKING_HOURS } from "@/lib/booking-duration";
 import { FormFeedbackError } from "@/lib/form-action-state";
 import {
   getStudioDateTimeParts,
@@ -36,6 +37,10 @@ export function validateBookingWindow(startsAtInput: string, endsAtInput: string
 
   if (!Number.isInteger(durationHours) || durationHours <= 0) {
     throw new FormFeedbackError("La reserva debe durar una cantidad entera de horas.");
+  }
+
+  if (durationHours < MIN_BOOKING_HOURS) {
+    throw new FormFeedbackError(`La reserva debe durar al menos ${MIN_BOOKING_HOURS} horas.`);
   }
 
   return {

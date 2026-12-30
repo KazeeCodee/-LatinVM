@@ -29,7 +29,7 @@ export function BookingSearch({ role }: { role: AppRole }) {
         defaultValue={query}
         maxLength={100}
         className="h-10 border-input/75 pl-9 focus:bg-card sm:h-9"
-        placeholder="Buscar…"
+        placeholder={role === "member" && pathname === "/member/bookings/new" ? "Reservas" : "Buscar…"}
         title={recordings ? "Buscar por cliente, correo o espacio" : role === "member" ? "Buscar reservas por espacio" : "Buscar reservas"}
       />
     </Form>

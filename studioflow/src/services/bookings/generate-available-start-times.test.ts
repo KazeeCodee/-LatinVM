@@ -15,6 +15,25 @@ function interval(startsAt: string, endsAt: string) {
 }
 
 describe("generateAvailableStartTimes", () => {
+  it.each([
+    { durationHours: 1, expected: [] },
+    { durationHours: 2.5, expected: [] },
+    { durationHours: 3, expected: ["08:00", "09:00"] },
+    { durationHours: 4, expected: ["08:00"] },
+    { durationHours: 5, expected: [] },
+  ])("ofrece inicios para $durationHours h según el mínimo y el cierre", ({ durationHours, expected }) => {
+    expect(
+      generateAvailableStartTimes({
+        date: "2026-04-06",
+        durationHours,
+        availabilityRules: [splitMonday[0]],
+        blocks: [],
+        bookings: [],
+        bookingBufferHours: 0,
+      }),
+    ).toEqual(expected);
+  });
+
   it("genera horas enteras que caben por completo en cada rango", () => {
     expect(
       generateAvailableStartTimes({

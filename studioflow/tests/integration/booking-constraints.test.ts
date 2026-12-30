@@ -58,14 +58,29 @@ describe("booking and quota database constraints", () => {
     await sql.end();
   });
 
+  it("rejects a new one-hour booking", async () => {
+    await expectSqlState(
+      () => sql`
+        insert into public.bookings (
+          member_id, space_id, starts_at, ends_at,
+          duration_hours, hourly_quota_cost, quota_consumed, status
+        ) values (
+          ${memberId}, ${spaceId}, '2026-08-03T10:00:00Z', '2026-08-03T11:00:00Z',
+          1, 1, 1, 'confirmed'
+        )
+      `,
+      "23514",
+    );
+  });
+
   it("rejects overlapping active bookings for the same space", async () => {
     await sql`
       insert into public.bookings (
         member_id, space_id, starts_at, ends_at,
         duration_hours, hourly_quota_cost, quota_consumed, status
       ) values (
-        ${memberId}, ${spaceId}, '2026-08-03T10:00:00Z', '2026-08-03T11:00:00Z',
-        1, 1, 1, 'confirmed'
+        ${memberId}, ${spaceId}, '2026-08-03T10:00:00Z', '2026-08-03T12:00:00Z',
+        2, 1, 2, 'confirmed'
       )
     `;
 
@@ -75,8 +90,8 @@ describe("booking and quota database constraints", () => {
           member_id, space_id, starts_at, ends_at,
           duration_hours, hourly_quota_cost, quota_consumed, status
         ) values (
-          ${memberId}, ${spaceId}, '2026-08-03T10:30:00Z', '2026-08-03T11:30:00Z',
-          1, 1, 1, 'pending'
+          ${memberId}, ${spaceId}, '2026-08-03T11:00:00Z', '2026-08-03T13:00:00Z',
+          2, 1, 2, 'pending'
         )
       `,
       "23P01",
@@ -91,7 +106,7 @@ describe("booking and quota database constraints", () => {
           duration_hours, hourly_quota_cost, quota_consumed, status
         ) values (
           ${memberId}, ${spaceId}, '2026-08-03T12:00:00Z', '2026-08-03T11:00:00Z',
-          1, 1, 1, 'confirmed'
+          2, 1, 2, 'confirmed'
         )
       `,
       "23514",

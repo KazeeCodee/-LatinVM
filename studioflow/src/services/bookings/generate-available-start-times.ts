@@ -1,3 +1,4 @@
+import { MIN_BOOKING_HOURS } from "@/lib/booking-duration";
 import {
   getStudioDateTimeParts,
   parseStudioDateTimeInput,
@@ -43,6 +44,10 @@ export function generateAvailableStartTimes({
   bookings,
   bookingBufferHours,
 }: GenerateAvailableStartTimesInput) {
+  if (!Number.isInteger(durationHours) || durationHours < MIN_BOOKING_HOURS) {
+    return [];
+  }
+
   const dayOfWeek = getStudioDateTimeParts(parseStudioDateTimeInput(`${date}T12:00`)).dayOfWeek;
   const durationMinutes = durationHours * 60;
   const startTimes = new Set<string>();

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Plus } from "lucide-react";
 import { bookingFilter } from "@/components/bookings/booking-filter";
 import { BookingHistory, type BookingListParams } from "@/components/bookings/booking-history";
@@ -29,10 +28,11 @@ export default async function MemberBookingsPage({
         subtitle={`Tenés ${DELIVERY_DAYS} días para descargar tus grabaciones desde que el estudio las publica.`}
         actions={
           <Button asChild>
-            <Link href="/member/bookings/new">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Load the gallery's document-level image policy. */}
+            <a href="/member/bookings/new">
               <Plus aria-hidden />
               Reservar
-            </Link>
+            </a>
           </Button>
         }
       />

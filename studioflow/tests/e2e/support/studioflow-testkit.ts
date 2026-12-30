@@ -279,7 +279,7 @@ export class StudioFlowTestKit {
 
   async createSpace({
     hourlyQuotaCost = 2,
-    minBookingHours = 1,
+    minBookingHours = 2,
     maxBookingHours = 4,
     availabilityRules,
   }: {

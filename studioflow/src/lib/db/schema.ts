@@ -16,6 +16,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { MIN_BOOKING_HOURS } from "../booking-duration";
 
 export const roleEnum = pgEnum("role", [
   "super_admin",
@@ -151,11 +152,15 @@ export const spaces = pgTable("spaces", {
   capacity: integer("capacity"),
   status: spaceStatusEnum("status").notNull().default("active"),
   hourlyQuotaCost: integer("hourly_quota_cost").notNull().default(1),
-  minBookingHours: integer("min_booking_hours").notNull().default(1),
+  minBookingHours: integer("min_booking_hours").notNull().default(MIN_BOOKING_HOURS),
   maxBookingHours: integer("max_booking_hours").notNull().default(8),
   ...timestamps,
 }, (table) => ({
   slugIdx: uniqueIndex("spaces_slug_unique").on(table.slug),
+  bookingHoursCheck: check(
+    "spaces_booking_hours_check",
+    sql`${table.minBookingHours} >= ${sql.raw(String(MIN_BOOKING_HOURS))} and ${table.maxBookingHours} >= ${table.minBookingHours}`,
+  ),
 }));
 
 export const spaceAvailabilityRules = pgTable("space_availability_rules", {

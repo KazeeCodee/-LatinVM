@@ -1,7 +1,30 @@
 import { render, screen } from "@testing-library/react";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 
+const navigation = vi.hoisted(() => ({ path: "" }));
+vi.mock("next/navigation", () => ({ usePathname: () => navigation.path }));
+
 describe("SidebarNav", () => {
+  it.each([
+    ["/member/bookings/new", "Reservar"],
+    ["/member/bookings", "Mis reservas"],
+    ["/member/bookings/reserva-1", "Mis reservas"],
+  ])("marca solo la sección correspondiente en %s", (path, label) => {
+    navigation.path = path;
+    render(<SidebarNav role="member" />);
+    expect(screen.getByRole("link", { current: "page" })).toHaveAccessibleName(label);
+    expect(screen.getByRole("link", { name: "Reservar" })).toHaveAttribute("href", "/member/bookings/new");
+    expect(screen.queryByRole("link", { name: "Espacios" })).not.toBeInTheDocument();
+  });
+
+  it("mantiene el catálogo de administración separado del aula virtual", () => {
+    const { rerender } = render(<SidebarNav role="admin" />);
+    expect(screen.getByRole("link", { name: "Espacios" })).toHaveAttribute("href", "/admin/spaces");
+    rerender(<SidebarNav role="student" />);
+    expect(screen.getByRole("link", { name: "Explorar cursos" })).toHaveAttribute("href", "/estudiante/explorar");
+    expect(screen.queryByRole("link", { name: "Reservar" })).not.toBeInTheDocument();
+  });
+
   it("reserva el acceso a Grabaciones a administradores y superadministradores", () => {
     const { rerender } = render(<SidebarNav role="admin" />);
     expect(screen.getByRole("link", { name: "Grabaciones" })).toHaveAttribute("href", "/admin/grabaciones");

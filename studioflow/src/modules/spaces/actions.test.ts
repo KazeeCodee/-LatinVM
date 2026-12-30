@@ -55,7 +55,7 @@ function createSpaceForm(availabilityRules: unknown = splitMonday) {
   formData.set("description", "Set principal");
   formData.set("status", "active");
   formData.set("hourlyQuotaCost", "2");
-  formData.set("minBookingHours", "1");
+  formData.set("minBookingHours", "2");
   formData.set("maxBookingHours", "4");
   formData.set(
     "availabilityRules",
@@ -102,6 +102,7 @@ describe("space actions", () => {
         isActive: true,
       }),
     ]);
+    expect(revalidatePath).toHaveBeenCalledWith("/member/bookings/new");
     expect(redirect).toHaveBeenCalledWith("/admin/spaces/space-1");
   });
 
@@ -112,12 +113,27 @@ describe("space actions", () => {
 
     await updateSpaceAction(formData);
 
+    expect(revalidatePath).toHaveBeenCalledWith("/member/bookings/new");
     expect(transaction).toHaveBeenCalledTimes(1);
     expect(deleteWhere).toHaveBeenCalledTimes(1);
     expect(insertValues.mock.calls[0][0]).toEqual([
       expect.objectContaining({ dayOfWeek: 1, startTime: "08:00", endTime: "12:00" }),
       expect.objectContaining({ dayOfWeek: 1, startTime: "14:00", endTime: "22:00" }),
     ]);
+  });
+
+  it("impide crear y editar espacios con una hora mínima antes de tocar imágenes o datos", async () => {
+    const { createSpaceAction, updateSpaceAction } = await import("@/modules/spaces/actions");
+    const formData = createSpaceForm();
+    formData.set("minBookingHours", "1");
+    const result = await createSpaceAction(initialFormActionState, formData);
+    expect(result).toEqual({ status: "error", message: expect.stringMatching(/al menos 2 horas/) });
+
+    formData.set("spaceId", "space-1");
+    formData.set("removeImage", "on");
+    await expect(updateSpaceAction(formData)).rejects.toThrow(/al menos 2 horas/);
+    expect(resolveSpaceImageUrl).not.toHaveBeenCalled();
+    expect(transaction).not.toHaveBeenCalled();
   });
 
   it("rechaza disponibilidad mal serializada antes de escribir", async () => {

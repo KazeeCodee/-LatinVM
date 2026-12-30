@@ -24,6 +24,12 @@ describe("validateBookingWindow", () => {
     ).toThrow(/mismo dia/i);
   });
 
+  it("exige un mínimo global de dos horas", () => {
+    expect(() =>
+      validateBookingWindow("2026-04-01T10:00", "2026-04-01T11:00"),
+    ).toThrow(/2 horas/i);
+  });
+
   it.each([
     ["2026-04-06T08:00", "2026-04-06T12:00"],
     ["2026-04-06T15:00", "2026-04-06T18:00"],

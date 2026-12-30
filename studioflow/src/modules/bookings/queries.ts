@@ -1,4 +1,5 @@
 import { hourCount } from "@/lib/quota-label";
+import { minimumBookingHours } from "@/lib/booking-duration";
 import { calculateBookingQuota } from "@/services/bookings/calculate-booking-quota";
 import { pageSize, searchPattern } from "@/lib/list-page";
 import { and, desc, eq, gt, ilike, inArray, lt, ne, or, sql } from "drizzle-orm";
@@ -154,10 +155,14 @@ export async function listSmartBookingSpaceOptions() {
     db.select({
       id: spaces.id,
       name: spaces.name,
+      description: spaces.description,
+      capacity: spaces.capacity,
       hourlyQuotaCost: spaces.hourlyQuotaCost,
       minBookingHours: spaces.minBookingHours,
       maxBookingHours: spaces.maxBookingHours,
       imageUrl: spaces.imageUrl,
+      galleryUrls: spaces.galleryUrls,
+      videoLinks: spaces.videoLinks,
     })
       .from(spaces)
       .where(eq(spaces.status, "active"))
@@ -168,12 +173,18 @@ export async function listSmartBookingSpaceOptions() {
       startTime: spaceAvailabilityRules.startTime,
       endTime: spaceAvailabilityRules.endTime,
       isActive: spaceAvailabilityRules.isActive,
-    }).from(spaceAvailabilityRules),
+    })
+      .from(spaceAvailabilityRules)
+      .innerJoin(spaces, eq(spaces.id, spaceAvailabilityRules.spaceId))
+      .where(and(eq(spaces.status, "active"), eq(spaceAvailabilityRules.isActive, true)))
+      .orderBy(spaceAvailabilityRules.dayOfWeek, spaceAvailabilityRules.startTime),
   ]);
 
+  const rulesBySpace = Map.groupBy(rules, (rule) => rule.spaceId);
   return spacesList.map((space) => ({
     ...space,
-    availabilityRules: rules.filter((r) => r.spaceId === space.id),
+    minBookingHours: minimumBookingHours(space.minBookingHours),
+    availabilityRules: rulesBySpace.get(space.id) ?? [],
   }));
 }
 
@@ -282,6 +293,7 @@ export async function getSpaceBookingContext(
 
   return {
     ...space,
+    minBookingHours: minimumBookingHours(space.minBookingHours),
     availabilityRules,
   };
 }

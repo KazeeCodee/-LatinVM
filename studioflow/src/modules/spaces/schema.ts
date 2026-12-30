@@ -1,3 +1,4 @@
+import { MIN_BOOKING_HOURS } from "@/lib/booking-duration";
 import { FormFeedbackError } from "@/lib/form-action-state";
 import { z } from "zod";
 
@@ -70,6 +71,11 @@ export function parseAvailabilityRulesField(value: FormDataEntryValue | null) {
   }
 }
 
+const bookingHoursSchema = z.coerce
+  .number()
+  .int("La duración debe ser en horas enteras.")
+  .min(MIN_BOOKING_HOURS, `Las reservas deben durar al menos ${MIN_BOOKING_HOURS} horas.`);
+
 export const spaceSchema = z
   .object({
     name: z.string().min(2, "El nombre del espacio es obligatorio."),
@@ -102,8 +108,8 @@ export const spaceSchema = z
       .transform((value) => (value === "" ? null : value)),
     status: z.enum(["active", "inactive", "maintenance"]).default("active"),
     hourlyQuotaCost: z.coerce.number().int().min(1),
-    minBookingHours: z.coerce.number().int().min(1),
-    maxBookingHours: z.coerce.number().int().min(1),
+    minBookingHours: bookingHoursSchema.default(MIN_BOOKING_HOURS),
+    maxBookingHours: bookingHoursSchema,
     availabilityRules: availabilityRulesSchema.default(defaultAvailabilityRules),
   })
   .refine((input) => input.maxBookingHours >= input.minBookingHours, {

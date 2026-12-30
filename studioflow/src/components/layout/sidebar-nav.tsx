@@ -4,6 +4,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  CalendarPlus,
   Compass,
   BookOpen,
   BriefcaseBusiness,
@@ -112,7 +113,7 @@ const memberGroups: NavGroup[] = [
   {
     items: [
       { href: "/member", label: "Inicio", icon: LayoutDashboard, exact: true },
-      { href: "/member/spaces", label: "Espacios", icon: MapPinned },
+      { href: "/member/bookings/new", label: "Reservar", icon: CalendarPlus },
       { href: "/member/bookings", label: "Mis reservas", icon: CalendarDays },
       { href: "/member/plan", label: "Mi plan", icon: CreditCard },
       { href: "/member/profile", label: "Perfil", icon: Settings },
@@ -169,6 +170,10 @@ export function SidebarNav({ role, permissions, onNavigate, compact }: SidebarNa
   const pathname = usePathname() ?? "";
   const groups = role === "student" ? studentGroups
     : role === "member" ? memberGroups : filterAdminItems(adminGroups, { role, permissions });
+  const activeItem = groups
+    .flatMap((group) => group.items)
+    .filter((item) => isActive(pathname, item.href, item.exact))
+    .sort((a, b) => b.href.length - a.href.length)[0];
 
   return (
     <nav aria-label="Principal" className={compact ? "space-y-2" : "space-y-4"}>
@@ -180,9 +185,9 @@ export function SidebarNav({ role, permissions, onNavigate, compact }: SidebarNa
             </p>
           )}
           {group.items.map((item) => {
-            const active = isActive(pathname, item.href, item.exact);
-            // Reload the document for the editor's image policy.
-            const NavLink = item.href === "/admin/web" ? "a" : Link;
+            const active = item === activeItem;
+            // Both pages display external images entered by staff and need their own document policy.
+            const NavLink = item.href === "/admin/web" || item.href === "/member/bookings/new" ? "a" : Link;
             return (
               <NavLink
                 key={item.href}

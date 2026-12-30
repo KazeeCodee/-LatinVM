@@ -44,6 +44,21 @@ describe("MemberOverview", () => {
     expect(screen.getByRole("link", { name: "Ver mi plan" })).toBeInTheDocument();
   });
 
+  it("conserva la hora restante y explica por qué no alcanza para reservar", () => {
+    const endsAt = new Date("2026-05-01T12:00:00Z");
+    render(<MemberOverview data={{
+      memberName: "Ana",
+      activePlan: {
+        planName: "Estudio", quotaRemaining: 1, quotaTotal: 12, quotaUsed: 11,
+        endsAt, nextPaymentDueAt: endsAt, cancellationPolicyHours: 24,
+      },
+      upcomingBookingsCount: 0,
+      nextBooking: null,
+    }} />);
+    expect(screen.getByText("Te queda 1 hora. El mínimo por reserva es de 2 horas.")).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Reservar ahora" })).not.toBeInTheDocument();
+  });
+
   it("muestra plan, horas y próxima reserva", () => {
     render(
       <MemberOverview
