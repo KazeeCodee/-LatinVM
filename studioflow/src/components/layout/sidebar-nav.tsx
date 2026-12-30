@@ -9,6 +9,7 @@ import {
   BriefcaseBusiness,
   GraduationCap,
   ListChecks,
+  AudioLines,
   UserRound,
   ContactRound,
   CreditCard,
@@ -35,6 +36,7 @@ import {
 } from "@/lib/permissions/guards";
 import { cn } from "@/lib/utils";
 import type { AppRole } from "@/modules/auth/types";
+import { canManageDeliveries } from "@/modules/deliveries/domain";
 
 type NavItem = {
   href: string;
@@ -58,6 +60,7 @@ const adminGroups: NavGroup[] = [
     label: "Operación",
     items: [
       { href: "/admin/bookings", label: "Reservas", icon: NotebookTabs },
+      { href: "/admin/grabaciones", label: "Grabaciones", icon: AudioLines },
       { href: "/admin/calendar", label: "Agenda", icon: CalendarDays },
       { href: "/admin/renewals", label: "Renovaciones", icon: CreditCard },
     ],
@@ -123,6 +126,7 @@ function filterAdminItems(groups: NavGroup[], access: StaffAccess): NavGroup[] {
         if (item.href === "/admin/plans") return canManagePlans(access);
         if (item.href === "/admin/spaces") return canManageSpaces(access);
         if (item.href === "/admin") return hasAbility(access, "dashboard");
+        if (item.href === "/admin/grabaciones") return canManageDeliveries(role);
         if (item.href === "/admin/calendar") return hasAbility(access, "agenda");
         if (item.href === "/admin/personal") return canManagePersonnel(role);
         if (item.href === "/admin/web") return canManageWebsite(role);

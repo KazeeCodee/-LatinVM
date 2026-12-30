@@ -62,6 +62,10 @@ function formatAuditLabel(action: string) {
       return "El miembro solicitó recuperar sus grabaciones";
     case "delivery.reactivated":
       return "Pago confirmado y entrega reactivada";
+    case "delivery.drive_deleted":
+      return "Se confirmó el borrado de la carpeta en Drive";
+    case "delivery.drive_reopened":
+      return "Se corrigió la confirmación de borrado en Drive";
     case "booking.created":
       return "Reserva creada";
     case "booking.cancelled":
@@ -458,6 +462,7 @@ export async function listAdminBookings(query = "", page = 1, filter: DeliveryFi
       spaceName: spaces.name,
       memberId: members.id,
       delivery: deliveryDates,
+      driveDeletedAt: deliveries.driveDeletedAt,
     })
     .from(bookings)
     .innerJoin(members, eq(members.id, bookings.memberId))

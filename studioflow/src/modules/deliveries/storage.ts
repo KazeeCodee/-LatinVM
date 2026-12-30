@@ -13,6 +13,9 @@ export const deliveries = pgSchema("private").table("booking_deliveries", {
     .notNull()
     .default(sql`now() + interval '720 hours'`),
   requestedAt: timestamp("recovery_requested_at", { withTimezone: true }),
+  driveDeletedAt: timestamp("drive_deleted_at", { withTimezone: true }),
+  driveDeletedBy: uuid("drive_deleted_by"),
+  driveDeletedByName: text("drive_deleted_by_name"),
   revision: uuid("revision").notNull().defaultRandom(),
 });
 

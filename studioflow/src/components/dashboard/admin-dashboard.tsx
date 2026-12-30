@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock3, Users, CircleAlert, CalendarCheck2, FolderClock, Plus } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3, Users, CircleAlert, CalendarCheck2, FolderClock, Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { BookingStatusBadge } from "@/components/ui/status-badge";
@@ -15,9 +15,10 @@ type DashboardProps = {
   permissions?: readonly string[] | null;
   now: Date;
   recoveryRequests?: number;
+  pendingDriveCleanups?: number;
 };
 
-export function AdminDashboard({ data, role, permissions, now, recoveryRequests = 0 }: DashboardProps) {
+export function AdminDashboard({ data, role, permissions, now, recoveryRequests = 0, pendingDriveCleanups = 0 }: DashboardProps) {
   const access = { role, permissions };
   const { metrics, todayAgenda, recentCancellations, spaceUsage } = data;
   const date = formatStudioDate(now, { weekday: "long", day: "numeric", month: "long" });
@@ -49,6 +50,10 @@ export function AdminDashboard({ data, role, permissions, now, recoveryRequests 
       : setup[0];
 
   const canViewAgenda = hasAbility(access, "agenda");
+  const deliveryAlerts = [
+    { label: "Solicitudes de recuperación", count: recoveryRequests, icon: FolderClock, href: "/admin/bookings?entregas=requests" },
+    { label: "Carpetas de Drive para borrar", count: pendingDriveCleanups, icon: Trash2, href: "/admin/grabaciones" },
+  ].filter(({ count }) => count > 0);
   const stats = [
     { label: "Reservas hoy", value: metrics.bookingsToday, icon: CalendarDays, href: canViewAgenda ? "/admin/calendar?view=day" : "/admin/bookings" },
     { label: "Horas esta semana", value: metrics.bookedHoursThisWeek + " h", icon: Clock3, href: canViewAgenda && "/admin/calendar?view=week" },
@@ -76,21 +81,29 @@ export function AdminDashboard({ data, role, permissions, now, recoveryRequests 
         }
       />
 
-      {canManageDeliveries(role) && recoveryRequests > 0 && (
-        <Link
-          href="/admin/bookings?entregas=requests"
-          className="flex items-center gap-3 rounded-xl border border-amber-300/70 bg-amber-50/70 px-4 py-3 text-sm hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/5 dark:hover:bg-amber-500/10"
+      {canManageDeliveries(role) && deliveryAlerts.length > 0 && (
+        <section
+          aria-label="Grabaciones pendientes de revisión"
+          className="divide-y divide-amber-300/70 rounded-xl border border-amber-300/70 bg-amber-50/70 dark:divide-amber-500/40 dark:border-amber-500/40 dark:bg-amber-500/5"
         >
-          <FolderClock aria-hidden className="size-5 shrink-0 text-amber-700 dark:text-amber-400" />
-          <div className="flex grow flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-semibold">Solicitudes de recuperación</span>
-            <span className="tabular-nums text-amber-800 dark:text-amber-300">
-              {recoveryRequests} {recoveryRequests === 1 ? "pendiente" : "pendientes"}
-            </span>
-          </div>
-          <span className="hidden font-medium sm:inline">Revisar</span>
-          <ArrowRight aria-hidden className="size-4 shrink-0" />
-        </Link>
+          {deliveryAlerts.map(({ label, count, icon: Icon, href }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex items-center gap-3 px-4 py-3 text-sm first:rounded-t-xl last:rounded-b-xl hover:bg-amber-100 dark:hover:bg-amber-500/10"
+            >
+              <Icon aria-hidden className="size-5 shrink-0 text-amber-700 dark:text-amber-400" />
+              <div className="flex min-w-0 grow flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-semibold">{label}</span>
+                <span className="tabular-nums text-amber-800 dark:text-amber-300">
+                  {count} {count === 1 ? "pendiente" : "pendientes"}
+                </span>
+              </div>
+              <span className="hidden font-medium sm:inline">Revisar</span>
+              <ArrowRight aria-hidden className="size-4 shrink-0" />
+            </Link>
+          ))}
+        </section>
       )}
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3 xl:grid-cols-5">

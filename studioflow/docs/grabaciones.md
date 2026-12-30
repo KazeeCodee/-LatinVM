@@ -24,8 +24,20 @@ Desde **Mi perfil → Mis reservas** puede consultar todo el historial. **Mis gr
 
 El inicio de administración muestra las solicitudes pendientes. Desde **Reservas → Solicitudes → Revisar solicitud**, verificá la carpeta y acordá el importe y la forma de pago con el cliente. Cuando el estudio haya cobrado, compartí la carpeta nuevamente en Drive, marcá la confirmación del pago y elegí **Reactivar por 30 días**. Hacelo antes del fin del período de recuperación. El nuevo plazo comienza al reactivar el acceso. La operación queda en la auditoría y conserva el saldo de horas del plan.
 
+## Registro y borrado en Drive
+
+En **Operación → Grabaciones**, buscá por cliente, correo o espacio. El registro se organiza en tres grupos.
+
+- **Para borrar** reúne las carpetas cuyo plazo de recuperación ya terminó. El inicio de administración muestra cuántas quedan pendientes. Aparecen primero las más antiguas. Si hubo una solicitud sin reactivar, revisala antes de borrar la carpeta.
+- **En recuperación** muestra las carpetas que hay que conservar y la fecha límite de cada una. Si reactivás una entrega, deja de aparecer acá y comienza su nuevo período de acceso.
+- **Borradas** conserva el enlace privado de cada entrega, la reserva, el cierre y la fecha y el nombre de quien confirmó el borrado. Solo administración y superadministración ven el registro.
+
+Cuando aparezca en **Para borrar**, verificá el cliente, el espacio y la fecha de la sesión. Elegí **Abrir en Drive**, borrá la carpeta en Google Drive y después elegí **Marcar como borrada** en LatinVM. La confirmación es manual. Si la marcaste por error, elegí **Corregir registro** para volver a pendientes. Esa corrección mantiene cerrado el acceso del cliente y deja los archivos de Drive como están.
+
+Cada carpeta corresponde a una única reserva para evitar que alguien borre grabaciones con otro plazo vigente. Desde el vencimiento, las entregas se conservan en el historial y ya no admiten la opción **Retirar entrega**.
+
 ## Configuración técnica
 
-Aplicá en orden las migraciones `20261230023334_booking_deliveries.sql` y `20261230025821_delivery_url_check.sql` antes de desplegar la gestión. La tabla `private.booking_deliveries` solo se consulta desde el servidor. Los enlaces de Drive se omiten en el historial de auditoría, el listado de reservas y los recordatorios.
+Aplicá en orden las migraciones `20261230023334_booking_deliveries.sql`, `20261230025821_delivery_url_check.sql` y `20261230040840_delivery_drive_cleanup.sql` antes de desplegar la gestión. La tabla `private.booking_deliveries` solo se consulta desde el servidor. Los enlaces de Drive se omiten en el historial de auditoría, el listado de reservas y los recordatorios.
 
 El aviso dentro del portal se calcula al consultar la página. La tarea diaria de notificaciones prepara también un correo por reserva y vencimiento que enlaza a la ficha con inicio de sesión. Con `EMAIL_TRANSPORT_MODE=log` se registra el aviso de correo sin enviarlo. Para envío real se requiere el transporte Resend configurado según el README.

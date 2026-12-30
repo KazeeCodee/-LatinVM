@@ -1,4 +1,14 @@
-import { CircleCheck, Clock3, ExternalLink, FolderOpen, LockKeyhole, Mail, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
+import {
+  CircleCheck,
+  Clock3,
+  ExternalLink,
+  FolderOpen,
+  LockKeyhole,
+  Mail,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { ActionForm } from "@/components/forms/action-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,12 +16,18 @@ import { formatStudioDate } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import type { AuthenticatedProfile } from "@/modules/auth/types";
 import { saveDelivery } from "./actions";
+import { CleanupControls } from "./cleanup-controls";
 import { canManageDeliveries, deliveryEligible, DELIVERY_DAYS, type DeliverySummary } from "./domain";
 import { DeliveryEditor } from "./editor";
 import { bookingDelivery } from "./queries";
 
 type Booking = { id: string; status: string; startsAt: Date; memberEmail: string; memberName: string };
-type Delivery = DeliverySummary & { revision: string; folderUrl: string | null };
+type Delivery = DeliverySummary & {
+  revision: string;
+  folderUrl: string | null;
+  driveDeletedAt: Date | null;
+  driveDeletedByName: string | null;
+};
 
 function when(date: Date) {
   return formatStudioDate(date, {
@@ -92,7 +108,9 @@ function ActiveDelivery({
             <Pencil size={14} className="mx-1 inline" />
             Corregir enlace
           </summary>
-          <p className="my-3 text-sm text-muted-foreground">La corrección conserva la fecha de vencimiento.</p>
+          <p className="my-3 text-sm text-muted-foreground">
+            La corrección conserva la fecha de vencimiento.
+          </p>
           <DeliveryEditor
             bookingId={booking.id}
             revision={delivery.revision}
@@ -105,9 +123,51 @@ function ActiveDelivery({
   );
 }
 
-function Recovery({ booking, delivery, manager }: { booking: Booking; delivery: Delivery; manager: boolean }) {
+function Recovery({
+  booking,
+  delivery,
+  manager,
+}: {
+  booking: Booking;
+  delivery: Delivery;
+  manager: boolean;
+}) {
   const requested = delivery.state === "requested";
   const closed = delivery.state === "unavailable";
+  if (manager && closed && delivery.folderUrl) {
+    const recorded = Boolean(delivery.driveDeletedAt);
+    return (
+      <div className="space-y-3">
+        <p className="font-semibold">{recorded ? "Borrada en Drive" : "Carpeta lista para borrar"}</p>
+        <p className="text-sm text-muted-foreground">
+          La recuperación terminó el {when(delivery.recoveryUntil)}.{" "}
+          {delivery.driveDeletedAt
+            ? "Borrado confirmado por " +
+              delivery.driveDeletedByName +
+              " el " +
+              when(delivery.driveDeletedAt) +
+              "."
+            : "Borrá la carpeta en Drive y después registralo acá."}
+        </p>
+        {!recorded && delivery.requestedAt && (
+          <p className="text-sm">Hubo una solicitud sin reactivar el {when(delivery.requestedAt)}.</p>
+        )}
+        <CleanupControls
+          bookingId={booking.id}
+          description={booking.memberName + " del " + when(booking.startsAt)}
+          folderUrl={delivery.folderUrl}
+          revision={delivery.revision}
+          recorded={recorded}
+        />
+        <Link
+          href={recorded ? "/admin/grabaciones?estado=borradas" : "/admin/grabaciones"}
+          className="inline-block text-sm font-medium text-primary hover:underline"
+        >
+          Ir al registro de grabaciones
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className="space-y-3">
       <div className="space-y-1">
@@ -184,8 +244,8 @@ function Recovery({ booking, delivery, manager }: { booking: Booking; delivery: 
           <ActionForm action={saveDelivery} className="space-y-3">
             <Intent bookingId={booking.id} delivery={delivery} action="request" />
             <p className="text-sm">
-              Pedí al estudio el importe y la forma de pago. La solicitud no genera un cobro. Una vez confirmado
-              el pago, tendrás otros {DELIVERY_DAYS} días de acceso.
+              Pedí al estudio el importe y la forma de pago. La solicitud no genera un cobro. Una vez
+              confirmado el pago, tendrás otros {DELIVERY_DAYS} días de acceso.
             </p>
             <Button type="submit" variant="outline">
               Solicitar recuperación
@@ -196,7 +256,13 @@ function Recovery({ booking, delivery, manager }: { booking: Booking; delivery: 
   );
 }
 
-export async function DeliveryPanel({ booking, profile }: { booking: Booking; profile: AuthenticatedProfile }) {
+export async function DeliveryPanel({
+  booking,
+  profile,
+}: {
+  booking: Booking;
+  profile: AuthenticatedProfile;
+}) {
   const manager = canManageDeliveries(profile.role);
   if ((!manager && profile.role !== "member") || !deliveryEligible(booking.status, booking.startsAt))
     return null;
@@ -214,7 +280,8 @@ export async function DeliveryPanel({ booking, profile }: { booking: Booking; pr
           manager ? (
             <>
               <p className="text-sm">
-                Al publicar, {booking.memberName} tendrá acceso desde esta reserva durante {DELIVERY_DAYS} días.
+                Al publicar, {booking.memberName} tendrá acceso desde esta reserva durante {DELIVERY_DAYS}{" "}
+                días.
               </p>
               <DeliveryEditor bookingId={booking.id} email={booking.memberEmail} />
             </>
@@ -228,12 +295,12 @@ export async function DeliveryPanel({ booking, profile }: { booking: Booking; pr
         ) : (
           <Recovery booking={booking} delivery={delivery} manager={manager} />
         )}
-        {manager && delivery && (
+        {manager && delivery && (delivery.state === "available" || delivery.state === "expiring") && (
           <ActionForm
             action={saveDelivery}
             className="border-t pt-3"
             confirmLabel="Retirar entrega"
-            confirmation="El cliente perderá el acceso desde esta reserva y se quitará la solicitud pendiente, si existe. La carpeta y los permisos de Drive seguirán intactos."
+            confirmation="El cliente perderá el acceso desde esta reserva. La carpeta y los permisos de Drive seguirán intactos."
           >
             <Intent bookingId={booking.id} delivery={delivery} action="withdraw" />
             <Button type="submit" size="sm" variant="ghost" className="text-destructive">

@@ -1,7 +1,13 @@
 const DAY = 24 * 60 * 60 * 1000;
 export const DELIVERY_DAYS = 30;
 export const WARNING_DAYS = 7;
+export const RECOVERY_DAYS = 30;
 export type DeliveryFilter = "all" | "recordings" | "expired" | "requests";
+export type CleanupView = "pendientes" | "recuperables" | "borradas";
+
+export function cleanupView(value: unknown): CleanupView {
+  return value === "recuperables" || value === "borradas" ? value : "pendientes";
+}
 
 export type DeliveryDates = {
   publishedAt: Date;
@@ -26,7 +32,7 @@ export function deliveryEligible(status: string, startsAt: Date, now = new Date(
 export function deliverySummary(dates: DeliveryDates, now = new Date()): DeliverySummary {
   const { publishedAt, expiresAt, requestedAt } = dates;
   const remaining = expiresAt.getTime() - now.getTime();
-  const recoveryUntil = new Date(expiresAt.getTime() + DELIVERY_DAYS * DAY);
+  const recoveryUntil = new Date(expiresAt.getTime() + RECOVERY_DAYS * DAY);
   let state: DeliverySummary["state"];
   if (now < publishedAt || now >= recoveryUntil) state = "unavailable";
   else if (remaining <= 0) state = requestedAt ? "requested" : "expired";

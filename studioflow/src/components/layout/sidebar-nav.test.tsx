@@ -2,6 +2,17 @@ import { render, screen } from "@testing-library/react";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 
 describe("SidebarNav", () => {
+  it("reserva el acceso a Grabaciones a administradores y superadministradores", () => {
+    const { rerender } = render(<SidebarNav role="admin" />);
+    expect(screen.getByRole("link", { name: "Grabaciones" })).toHaveAttribute("href", "/admin/grabaciones");
+    rerender(<SidebarNav role="super_admin" compact />);
+    expect(screen.getByRole("link", { name: "Grabaciones" })).toHaveAttribute("title", "Grabaciones");
+    for (const role of ["operator", "collaborator", "student", "member"] as const) {
+      rerender(<SidebarNav role={role} permissions={["dashboard", "agenda"]} />);
+      expect(screen.queryByRole("link", { name: "Grabaciones" })).toBeNull();
+    }
+  });
+
   it("solo muestra la edición web a superadministración", () => {
     const { rerender } = render(<SidebarNav role="super_admin" />);
     expect(screen.getByRole("link", { name: "Página web" })).toHaveAttribute("href", "/admin/web");

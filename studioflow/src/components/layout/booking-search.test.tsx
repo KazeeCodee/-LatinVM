@@ -20,4 +20,9 @@ it("busca dentro de la vista de entregas actual y vuelve a la primera página", 
   navigation.path = "/member";
   rerender(<BookingSearch role="member" />);
   expect(fields()).toEqual({ q: "" });
+  navigation.path = "/admin/grabaciones";
+  navigation.query = "estado=borradas&q=Sala&page=4";
+  rerender(<BookingSearch role="admin" />);
+  expect(screen.getByRole("search")).toHaveAttribute("action", "/admin/grabaciones");
+  expect(fields()).toEqual({ estado: "borradas", q: "Sala" });
 });

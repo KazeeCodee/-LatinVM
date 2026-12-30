@@ -19,4 +19,5 @@ export async function saveDelivery(form: FormData) {
     revalidatePath(prefix + "/bookings/" + saved.bookingId);
   }
   revalidatePath("/member/profile");
+  revalidatePath("/admin/grabaciones");
 }

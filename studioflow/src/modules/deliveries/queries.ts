@@ -58,6 +58,8 @@ export async function bookingDelivery(bookingId: string, viewer: AuthenticatedPr
       revision: deliveries.revision,
       // Never include the Drive URL in HTML or RSC props sent to members.
       folderUrl: manager ? deliveries.folderUrl : sql<null>`null`,
+      driveDeletedAt: manager ? deliveries.driveDeletedAt : sql<null>`null`,
+      driveDeletedByName: manager ? deliveries.driveDeletedByName : sql<null>`null`,
     })
     .from(bookings)
     .innerJoin(deliveries, deliveryJoin)
@@ -70,7 +72,13 @@ export async function bookingDelivery(bookingId: string, viewer: AuthenticatedPr
       ),
     );
   if (!row) return null;
-  return { ...deliverySummary(row), revision: row.revision, folderUrl: row.folderUrl };
+  return {
+    ...deliverySummary(row),
+    revision: row.revision,
+    folderUrl: row.folderUrl,
+    driveDeletedAt: row.driveDeletedAt,
+    driveDeletedByName: row.driveDeletedByName,
+  };
 }
 
 // This query runs on each click, including clicks from a tab left open overnight.

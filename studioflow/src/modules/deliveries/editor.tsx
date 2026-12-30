@@ -50,7 +50,7 @@ export function DeliveryEditor({
           </p>
         )}
         <p id="delivery-help" className="text-sm leading-relaxed text-muted-foreground">
-          En Drive, compartí la carpeta con <strong className="break-all text-foreground">{email}</strong> como
+          Usá una carpeta exclusiva de esta sesión. En Drive, compartila con <strong className="break-all text-foreground">{email}</strong> como
           lector. Revisá los permisos al vencer el plazo. LatinVM solo controla el acceso desde la reserva.
         </p>
       </div>

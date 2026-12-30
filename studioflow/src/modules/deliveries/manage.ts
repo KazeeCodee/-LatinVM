@@ -11,7 +11,15 @@ import { deliveries } from "./storage";
 const inputSchema = z.object({
   bookingId: z.guid(),
   revision: z.union([z.guid(), z.literal("")]),
-  intent: z.enum(["publish", "update", "withdraw", "request", "reactivate"]),
+  intent: z.enum([
+    "publish",
+    "update",
+    "withdraw",
+    "request",
+    "reactivate",
+    "confirmDeletion",
+    "undoDeletion",
+  ]),
 });
 
 const events = {
@@ -20,6 +28,8 @@ const events = {
   withdraw: "delivery.withdrawn",
   request: "delivery.requested",
   reactivate: "delivery.reactivated",
+  confirmDeletion: "delivery.drive_deleted",
+  undoDeletion: "delivery.drive_reopened",
 } as const;
 
 function check(ok: unknown, message: string): asserts ok {
@@ -27,8 +37,28 @@ function check(ok: unknown, message: string): asserts ok {
 }
 
 export async function changeDelivery(form: FormData, actor: AuthenticatedProfile) {
+  try {
+    return await applyChange(form, actor);
+  } catch (error) {
+    const cause = error instanceof Error && error.cause ? error.cause : error;
+    if (
+      cause &&
+      typeof cause === "object" &&
+      "constraint_name" in cause &&
+      cause.constraint_name === "booking_deliveries_one_folder"
+    ) {
+      throw new FormFeedbackError(
+        "Esta carpeta ya corresponde a otra reserva. Usá una carpeta exclusiva para esta sesión.",
+      );
+    }
+    throw error;
+  }
+}
+
+async function applyChange(form: FormData, actor: AuthenticatedProfile) {
   const { bookingId, revision, intent } = inputSchema.parse(Object.fromEntries(form));
   const member = intent === "request";
+  const cleanup = intent === "confirmDeletion" || intent === "undoDeletion";
   const denied = "No tenés acceso a esta entrega.";
   check(
     actor.status === "active" && (member ? actor.role === "member" : canManageDeliveries(actor.role)),
@@ -47,8 +77,13 @@ export async function changeDelivery(form: FormData, actor: AuthenticatedProfile
 
   return getDb().transaction(async (tx) => {
     // Lock the booking even on first publication, when there is no delivery to lock.
-    const [booking] = await tx.execute<{ status: string; starts_at: string; at: string }>(sql`
-      select b.status,b.starts_at,now() as at from public.bookings b
+    const [booking] = await tx.execute<{
+      status: string;
+      starts_at: string;
+      at: string;
+      actor_name: string;
+    }>(sql`
+      select b.status,b.starts_at,now() as at,p.full_name as actor_name from public.bookings b
       join public.members m on m.id=b.member_id
       join public.profiles p on p.id=${actor.id}
       where b.id=${bookingId} and p.role=${actor.role} and p.status='active'
@@ -57,7 +92,7 @@ export async function changeDelivery(form: FormData, actor: AuthenticatedProfile
     check(booking, denied);
     const now = new Date(booking.at);
     check(
-      deliveryEligible(booking.status, new Date(booking.starts_at), now),
+      cleanup || deliveryEligible(booking.status, new Date(booking.starts_at), now),
       "La reserva debe estar confirmada o completada y haber comenzado.",
     );
     const [current] = await tx
@@ -75,9 +110,32 @@ export async function changeDelivery(form: FormData, actor: AuthenticatedProfile
       await tx.insert(deliveries).values({ bookingId, folderUrl: folder });
     } else {
       check(current, "Esta entrega ya no existe.");
-      const { state } = deliverySummary(current, now);
+      const { state, recoveryUntil } = deliverySummary(current, now);
       const where = eq(deliveries.bookingId, bookingId);
-      if (intent === "withdraw") {
+      if (cleanup) {
+        check(
+          now >= recoveryUntil,
+          "Todavía hay que conservar esta carpeta. Sigue vigente el plazo de acceso o recuperación.",
+        );
+        const confirm = intent === "confirmDeletion";
+        check(
+          confirm ? !current.driveDeletedAt : current.driveDeletedAt,
+          "El estado de borrado cambió. Actualizá la página.",
+        );
+        await tx
+          .update(deliveries)
+          .set({
+            driveDeletedAt: confirm ? sql`now()` : null,
+            driveDeletedBy: confirm ? actor.id : null,
+            driveDeletedByName: confirm ? booking.actor_name : null,
+            ...rotate,
+          })
+          .where(where);
+      } else if (intent === "withdraw") {
+        check(
+          state === "available" || state === "expiring",
+          "Las entregas vencidas se conservan en el registro de grabaciones.",
+        );
         await tx.delete(deliveries).where(where);
       } else if (intent === "update") {
         check(folder && (state === "available" || state === "expiring"), "El período de acceso terminó.");
@@ -87,13 +145,19 @@ export async function changeDelivery(form: FormData, actor: AuthenticatedProfile
           .set({ folderUrl: folder, ...rotate })
           .where(where);
       } else if (intent === "request") {
-        check(state === "expired", "La entrega ya tiene una solicitud o está fuera del plazo de recuperación.");
+        check(
+          state === "expired",
+          "La entrega ya tiene una solicitud o está fuera del plazo de recuperación.",
+        );
         await tx
           .update(deliveries)
           .set({ requestedAt: sql`now()`, ...rotate })
           .where(where);
       } else {
-        check(state === "requested" || state === "expired", "La entrega está fuera del plazo de recuperación.");
+        check(
+          state === "requested" || state === "expired",
+          "La entrega está fuera del plazo de recuperación.",
+        );
         await tx
           .update(deliveries)
           .set({
@@ -111,7 +175,16 @@ export async function changeDelivery(form: FormData, actor: AuthenticatedProfile
       action: events[intent],
       entityType: "booking",
       entityId: bookingId,
-      metadata: intent === "reactivate" ? { paymentConfirmedManually: true } : {},
+      metadata:
+        cleanup && current
+          ? {
+              startsAt: booking.starts_at,
+              expiresAt: current.expiresAt.toISOString(),
+              recoveryUntil: deliverySummary(current, now).recoveryUntil.toISOString(),
+            }
+          : intent === "reactivate"
+            ? { paymentConfirmedManually: true }
+            : {},
     });
     return { bookingId, intent };
   });

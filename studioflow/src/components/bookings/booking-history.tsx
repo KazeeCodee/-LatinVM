@@ -24,6 +24,7 @@ type BookingRow = {
   quotaConsumed: number;
   spaceName: string;
   memberName?: string;
+  driveDeletedAt?: Date | null;
   delivery: DeliverySummary | null;
 };
 
@@ -55,7 +56,7 @@ function deliveryInfo(delivery: DeliverySummary, manager: boolean) {
     case "requested":
       return { icon: Inbox, title: manager ? "Revisar solicitud" : "Solicitud enviada", note: "Venció el " + date };
     case "unavailable":
-      return { icon: LockKeyhole, title: "Sin acceso", note: "Venció el " + date };
+      return { icon: LockKeyhole, title: manager ? "Para borrar" : "Sin acceso", note: "Venció el " + date };
   }
 }
 
@@ -63,7 +64,9 @@ function RecordingLink({ booking, href, manager }: { booking: BookingRow; href: 
   const { delivery, status, startsAt } = booking;
   if (!deliveryEligible(status, startsAt)) return <span className="text-muted-foreground">—</span>;
   if (!delivery && !manager) return <span className="text-muted-foreground">Sin publicar</span>;
-  const { icon: Icon, title, note } = delivery
+  const { icon: Icon, title, note } = manager && booking.driveDeletedAt
+    ? { icon: FolderClosed, title: "Borrada en Drive", note: "El " + formatStudioDate(booking.driveDeletedAt) }
+    : delivery
     ? deliveryInfo(delivery, manager)
     : { icon: FolderPlus, title: "Agregar enlace", note: null };
   const attention = delivery?.state === "expiring" || (manager && delivery?.state === "requested");
@@ -80,8 +83,8 @@ function RecordingLink({ booking, href, manager }: { booking: BookingRow; href: 
       {delivery && (
         <time
           className="text-xs text-muted-foreground"
-          dateTime={delivery.expiresAt.toISOString()}
-          title={`${formatStudioDate(delivery.expiresAt)} · ${formatStudioTime(delivery.expiresAt)} (Buenos Aires)`}
+          dateTime={(booking.driveDeletedAt ?? delivery.expiresAt).toISOString()}
+          title={`${formatStudioDate(booking.driveDeletedAt ?? delivery.expiresAt)} · ${formatStudioTime(booking.driveDeletedAt ?? delivery.expiresAt)} (Buenos Aires)`}
         >
           {note}
         </time>
@@ -140,8 +143,9 @@ export function BookingHistory({ items, audience, canCancel, query, page, filter
         <CardContent>
           {manager && filter === "expired" && (
             <p className="mb-4 text-sm text-muted-foreground">
-              Las entregas que vencieron más recientemente aparecen primero. Revisá los permisos en Drive y
-              retirá el acceso de cada cliente hasta que confirme la recuperación con el estudio.
+              Las entregas más recientes aparecen primero. Consultá en{" "}
+              <Link href="/admin/grabaciones" className="font-medium text-primary underline">Grabaciones</Link>{" "}
+              cuáles conservar, cuáles borrar y el historial de borrados.
             </p>
           )}
           <Table className="records [&_time]:wrap-normal">
