@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { formatStudioDateTimeInputValue, parseStudioDateTimeInput } from "@/lib/datetime";
+import type { Tier } from "@/modules/mercadopago/plans";
 
 export const base = "/admin/formacion";
 export const portal = "/estudiante";
@@ -103,6 +104,9 @@ export type Student = {
   end: string | null;
   active: boolean;
   all_courses: boolean;
+  billing_mode: "manual" | "subscription";
+  paid_tier: Tier | null;
+  paid_until: string | null;
 };
 export type Course = { id: string; title: string; summary: string; published: boolean };
 export type CatalogCourse = Pick<Course, "id" | "title" | "summary"> & {
@@ -136,8 +140,21 @@ export type Submission = {
   feedback: string;
   retry: boolean;
 };
+export const activities = {
+  internship: { path: "/pasantias", singular: "pasantía", title: "Pasantías" },
+  masterclass: { path: "/masterclasses", singular: "masterclass", title: "Masterclasses presenciales" },
+};
+export type ActivityKind = keyof typeof activities;
+
+export function includesActivity(person: Student, kind: ActivityKind) {
+  return (
+    person.active && (person.billing_mode === "manual" ? kind === "internship" : person.paid_tier === "full")
+  );
+}
+
 export type Internship = {
   id: string;
+  kind: ActivityKind;
   title: string;
   client: string;
   location: string;

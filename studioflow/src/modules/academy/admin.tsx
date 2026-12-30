@@ -7,16 +7,20 @@ import {
   FileCheck2,
   GraduationCap,
   Pencil,
+  Presentation,
   Video,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { formatAmount, plans } from "@/modules/mercadopago/plans";
 import {
+  activities,
   base,
   dateLabel,
   resultLabel,
   today,
+  type ActivityKind,
   type Course,
   type Lesson,
   type Student,
@@ -34,12 +38,28 @@ import {
   submissions,
   planLabel,
 } from "./queries";
-import { AccessSelector, Form, QuizBuilder } from "./form";
-import { Empty, Field, Notes, Publish, Row, Tag, Title, grid, list, pair, panel, small, split } from "./ui";
+import { AccessSelector, BillingSelector, Form, QuizBuilder } from "./form";
+import {
+  Empty,
+  Field,
+  Notes,
+  Publish,
+  Row,
+  Tag,
+  Title,
+  grid,
+  list,
+  pair,
+  panel,
+  periodLabel,
+  planName,
+  small,
+  split,
+} from "./ui";
 
 const catalog = base + "/cursos",
   people = base + "/estudiantes",
-  jobs = base + "/pasantias",
+  payments = base + "/suscripciones",
   reviews = base + "/correcciones";
 
 function CourseForm({ course }: { course?: Course }) {
@@ -57,7 +77,10 @@ function CourseForm({ course }: { course?: Course }) {
 function LessonEditor({ course, lesson, position }: { course: Course; lesson?: Lesson; position: number }) {
   return (
     <>
-      <Title title={lesson ? "Editar clase" : "Nueva clase"} back={[catalog + "/" + course.id, course.title]} />
+      <Title
+        title={lesson ? "Editar clase" : "Nueva clase"}
+        back={[catalog + "/" + course.id, course.title]}
+      />
       <Form className={panel + " max-w-4xl"} action="lesson" id={lesson?.id} submit="Guardar clase">
         <input type="hidden" name="courseId" value={course.id} />
         <input type="hidden" name="revision" value={lesson?.revision ?? ""} />
@@ -201,6 +224,21 @@ export async function AdminCourses({ id, lessonId }: { id?: string; lessonId?: s
 }
 
 function StudentForm({ person, items, selected }: { person?: Student; items: Course[]; selected: string[] }) {
+  const manual = (
+    <div className="space-y-4">
+      <p className={small}>Incluye pasantías y los cursos que habilites durante la vigencia del plan.</p>
+      <Field name="plan" label="Nombre del plan" defaultValue={person?.plan ?? "Plan estudiantil"} />
+      <div className={pair}>
+        <Field name="start" type="date" label="Desde" defaultValue={person?.start ?? today()} />
+        <Field name="end" type="date" label="Hasta (opcional)" optional defaultValue={person?.end ?? ""} />
+      </div>
+      <AccessSelector
+        all={person?.all_courses ?? true}
+        courses={items.map(({ id, title }) => ({ id, title }))}
+        selected={selected}
+      />
+    </div>
+  );
   return (
     <Form
       action="student"
@@ -247,16 +285,61 @@ function StudentForm({ person, items, selected }: { person?: Student; items: Cou
         </label>
       </div>
       <h2 className="border-t pt-4 font-semibold">Plan y vigencia</h2>
-      <Field name="plan" label="Nombre del plan" defaultValue={person?.plan ?? "Plan estudiantil"} />
-      <div className={pair}>
-        <Field name="start" type="date" label="Desde" defaultValue={person?.start ?? today()} />
-        <Field name="end" type="date" label="Hasta (opcional)" optional defaultValue={person?.end ?? ""} />
-      </div>
-      <AccessSelector
-        all={person?.all_courses ?? true}
-        courses={items.map(({ id, title }) => ({ id, title }))}
-        selected={selected}
-      />
+      {person ? (
+        <>
+          <input type="hidden" name="billing_mode" value={person.billing_mode} />
+          {person.billing_mode === "manual" ? (
+            <>
+              <Tag>Acceso manual</Tag>
+              {manual}
+            </>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-medium">{planName(person)}</span>
+                <Tag active={person.active}>{planLabel(person)}</Tag>
+              </div>
+              <p className={small}>{periodLabel(person)}</p>
+              <p className={small}>
+                El pago en Mercado Pago determina el plan y su vigencia. Suspender la cuenta bloquea el
+                ingreso y mantiene la suscripción.
+              </p>
+              <Link
+                href={payments}
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              >
+                Ver suscripciones <ChevronRight size={16} />
+              </Link>
+            </div>
+          )}
+        </>
+      ) : (
+        <BillingSelector
+          manual={manual}
+          subscription={
+            <div className="space-y-2 rounded-xl border bg-muted/40 p-4 text-sm">
+              <p>
+                El estudiante elige su suscripción mensual en <strong>Mi plan</strong>. El acceso se activa
+                con el primer pago confirmado.
+              </p>
+              <ul className="space-y-1">
+                <li>
+                  <strong>
+                    {plans.base.name} · {formatAmount(plans.base.amount)}
+                  </strong>{" "}
+                  · Todos los cursos.
+                </li>
+                <li>
+                  <strong>
+                    {plans.full.name} · {formatAmount(plans.full.amount)}
+                  </strong>{" "}
+                  · Todos los cursos, pasantías y masterclasses presenciales.
+                </li>
+              </ul>
+            </div>
+          }
+        />
+      )}
     </Form>
   );
 }
@@ -272,11 +355,21 @@ export async function AdminStudents({ id, query }: { id?: string; query: string 
         <Title
           title="Estudiantes"
           subtitle="Administrá las cuentas, los cursos y la vigencia de cada plan."
+          actions={
+            <Button asChild variant="outline">
+              <Link href={payments}>Suscripciones</Link>
+            </Button>
+          }
           add={[people + "/nuevo", "Nuevo estudiante"]}
         />
         {!!items.length && (
           <form className="flex max-w-lg gap-2" action={people}>
-            <Input name="q" placeholder="Nombre o correo" aria-label="Buscar estudiante" defaultValue={query} />
+            <Input
+              name="q"
+              placeholder="Nombre o correo"
+              aria-label="Buscar estudiante"
+              defaultValue={query}
+            />
             <Button variant="outline">Buscar</Button>
           </form>
         )}
@@ -288,14 +381,14 @@ export async function AdminStudents({ id, query }: { id?: string; query: string 
                 href={people + "/" + s.id}
                 icon={<GraduationCap size={19} />}
                 title={s.name}
-                detail={s.email + " · " + s.plan}
+                detail={s.email + " · " + planName(s)}
                 badge={<Tag active={s.active}>{planLabel(s)}</Tag>}
               />
             ))}
           </div>
         ) : (
           <Empty title={items.length ? "No encontramos coincidencias" : "Todavía no hay estudiantes"}>
-            {!items.length && "Creá un acceso y asignale un plan."}
+            {!items.length && "Creá una cuenta y elegí la modalidad de acceso."}
           </Empty>
         )}
       </>
@@ -442,15 +535,22 @@ export async function AdminReviews({ id }: { id?: string }) {
   );
 }
 
-export async function AdminInternships({ id }: { id?: string }) {
-  const all = await internships();
+export async function AdminInternships({ id, kind = "internship" }: { id?: string; kind?: ActivityKind }) {
+  const { path, title, singular } = activities[kind];
+  const jobs = base + path;
+  const masterclass = kind === "masterclass";
+  const all = await internships(undefined, kind);
   if (!id)
     return (
       <>
         <Title
-          title="Pasantías"
-          subtitle="Los lugares se asignan por orden de inscripción."
-          add={[jobs + "/nuevo", "Nueva pasantía"]}
+          title={title}
+          subtitle={
+            masterclass
+              ? "Encuentros presenciales del plan Full. Los lugares se asignan por orden de inscripción."
+              : "Los lugares se asignan por orden de inscripción."
+          }
+          add={[jobs + "/nuevo", "Nueva " + singular]}
         />
         {all.length ? (
           <div className={list}>
@@ -458,7 +558,7 @@ export async function AdminInternships({ id }: { id?: string }) {
               <Row
                 key={j.id}
                 href={jobs + "/" + j.id}
-                icon={<BriefcaseBusiness size={18} />}
+                icon={masterclass ? <Presentation size={18} /> : <BriefcaseBusiness size={18} />}
                 title={j.title}
                 detail={[j.client, dateLabel(j.start), j.location].filter(Boolean).join(" · ")}
                 badge={
@@ -470,7 +570,7 @@ export async function AdminInternships({ id }: { id?: string }) {
             ))}
           </div>
         ) : (
-          <Empty title="Todavía no hay pasantías">
+          <Empty title={"Todavía no hay " + title.toLowerCase()}>
             Definí la actividad, el horario y la cantidad de lugares.
           </Empty>
         )}
@@ -481,15 +581,24 @@ export async function AdminInternships({ id }: { id?: string }) {
   const roster = job ? await placements(id) : [];
   return (
     <>
-      <Title title={job?.title ?? "Nueva pasantía"} back={[jobs, "Pasantías"]} />
+      <Title title={job?.title ?? "Nueva " + singular} back={[jobs, title]} />
       <div className={job ? split : "max-w-3xl"}>
-        <Form action="internship" id={job?.id} submit="Guardar pasantía" className={panel}>
-          <Field label="Nombre de la pasantía" name="title" defaultValue={job?.title} />
+        <Form action={kind} id={job?.id} submit={"Guardar " + singular} className={panel}>
+          <Field label={"Nombre de la " + singular} name="title" defaultValue={job?.title} />
           <div className={pair}>
-            <Field label="Cliente (opcional)" name="client" optional defaultValue={job?.client} />
-            <Field label="Lugar de encuentro" name="location" defaultValue={job?.location} />
+            <Field
+              label={masterclass ? "Docente (opcional)" : "Cliente (opcional)"}
+              name="client"
+              optional
+              defaultValue={job?.client}
+            />
+            <Field
+              label={masterclass ? "Sede y dirección" : "Lugar de encuentro"}
+              name="location"
+              defaultValue={job?.location}
+            />
           </div>
-          <Notes label="Tareas y requisitos" value={job?.details} />
+          <Notes label={masterclass ? "Temario y requisitos" : "Tareas y requisitos"} value={job?.details} />
           <div className={pair}>
             <Field
               label="Inicio"
@@ -510,7 +619,7 @@ export async function AdminInternships({ id }: { id?: string }) {
             Horario de Buenos Aires. {roster.length ? "El horario queda fijo mientras haya inscriptos." : ""}
           </p>
           <Field
-            label="Cupos"
+            label="Vacantes"
             type="number"
             name="capacity"
             min={Math.max(1, roster.length)}

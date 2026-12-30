@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { saveAcademy } from "./actions";
-import type { Question } from "./domain";
+import type { Question, Student } from "./domain";
 
 export function Form({
   action,
@@ -43,7 +43,10 @@ export function Form({
       {id && <input type="hidden" name="id" value={id} />}
       {children}
       {error && (
-        <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+        <p
+          role="alert"
+          className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive"
+        >
           {error}
         </p>
       )}
@@ -193,6 +196,35 @@ export function QuizBuilder({ initial }: { initial: Question[] }) {
         </div>
       )}
     </div>
+  );
+}
+
+export function BillingSelector({ subscription, manual }: { subscription: ReactNode; manual: ReactNode }) {
+  const [mode, setMode] = useState<Student["billing_mode"]>("subscription");
+  return (
+    <fieldset className="min-w-0 space-y-4">
+      <legend className="text-sm font-medium">Modalidad de acceso</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {(["subscription", "manual"] as const).map((value) => (
+          <label
+            key={value}
+            className="flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm font-medium has-checked:border-primary has-checked:bg-primary/5"
+          >
+            <input
+              type="radio"
+              className="size-4 shrink-0 accent-primary"
+              name="billing_mode"
+              value={value}
+              checked={value === mode}
+              onChange={() => setMode(value)}
+            />
+            {value === "subscription" ? "Suscripción por Mercado Pago" : "Acceso manual"}
+          </label>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">La modalidad queda fija al crear la cuenta.</p>
+      {mode === "manual" ? manual : subscription}
+    </fieldset>
   );
 }
 

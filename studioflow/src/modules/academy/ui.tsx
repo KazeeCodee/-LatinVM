@@ -5,7 +5,10 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fieldClasses } from "@/components/ui/field-styles";
+import { formatStudioDateTimeInputValue } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
+import { plans } from "@/modules/mercadopago/plans";
+import { dateLabel, type Student } from "./domain";
 
 export const grid = "grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3";
 export const pair = "grid min-w-0 gap-4 sm:grid-cols-2";
@@ -13,6 +16,25 @@ export const panel = "min-w-0 rounded-xl border bg-card p-4 shadow-xs sm:p-6";
 export const split = "grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(18rem,1fr)]";
 export const small = "text-sm text-muted-foreground";
 export const list = "min-w-0 divide-y overflow-hidden rounded-xl border bg-card shadow-xs";
+
+export function planName(person: Student) {
+  if (person.billing_mode === "manual") return person.plan;
+  return person.paid_tier ? "Plan " + plans[person.paid_tier].name : "Suscripción por Mercado Pago";
+}
+
+export function periodLabel(person: Student) {
+  if (person.billing_mode === "manual") {
+    return (
+      "Desde " +
+      dateLabel(person.start) +
+      (person.end ? " hasta " + dateLabel(person.end) : " · Sin vencimiento")
+    );
+  }
+  if (!person.paid_until) return "El acceso se activa al confirmarse el primer pago.";
+  const until = dateLabel(formatStudioDateTimeInputValue(new Date(person.paid_until)));
+  return (person.active ? "Acceso hasta el " : "Último período hasta el ") + until + " (Buenos Aires)";
+}
+
 export function Title({
   title,
   subtitle,
@@ -42,12 +64,15 @@ export function Title({
         subtitle={subtitle}
         actions={
           add ? (
-            <Button asChild>
-              <Link href={add[0]}>
-                <Plus />
-                {add[1]}
-              </Link>
-            </Button>
+            <>
+              {actions}
+              <Button asChild>
+                <Link href={add[0]}>
+                  <Plus />
+                  {add[1]}
+                </Link>
+              </Button>
+            </>
           ) : (
             actions
           )
@@ -162,6 +187,7 @@ const messages: Record<string, string> = {
   course: "Curso guardado.",
   lesson: "Clase guardada.",
   internship: "Pasantía guardada.",
+  masterclass: "Masterclass guardada.",
   grade: "La nota ya está disponible para el estudiante.",
   retry: "Nuevo intento habilitado.",
   submit: "Clase registrada.",

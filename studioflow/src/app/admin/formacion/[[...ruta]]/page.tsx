@@ -3,6 +3,7 @@ import { z } from "zod";
 import { base } from "@/modules/academy/domain";
 import { academyUser } from "@/modules/academy/queries";
 import { Notice } from "@/modules/academy/ui";
+import { AdminSubscriptions } from "@/modules/mercadopago/views";
 import { AdminCourses, AdminStudents, AdminReviews, AdminInternships } from "@/modules/academy/admin";
 
 export const metadata = { title: "Formación" };
@@ -38,6 +39,10 @@ export default async function Formation({
         <AdminReviews id={id} />
       ) : area === "pasantias" ? (
         <AdminInternships id={id} />
+      ) : area === "masterclasses" ? (
+        <AdminInternships id={id} kind="masterclass" />
+      ) : area === "suscripciones" && !id ? (
+        <AdminSubscriptions query={query} />
       ) : (
         notFound()
       )}

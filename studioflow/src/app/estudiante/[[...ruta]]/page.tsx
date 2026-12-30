@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { academyUser, student } from "@/modules/academy/queries";
 import { Notice } from "@/modules/academy/ui";
 import { Classroom, StudentProfile, Opportunities } from "@/modules/academy/student";
+import { StudentPlan } from "@/modules/mercadopago/views";
 
 export const metadata = { title: "Aula virtual" };
 
@@ -12,12 +13,12 @@ export default async function StudentPage({
   searchParams,
 }: {
   params: Promise<{ ruta?: string[] }>;
-  searchParams: Promise<{ ok?: string; mes?: string }>;
+  searchParams: Promise<{ ok?: string; mes?: string; notice?: string }>;
 }) {
   const profile = await academyUser(false);
   const person = await student(profile.id);
   const { ruta = [] } = await params;
-  const { ok, mes } = await searchParams;
+  const { ok, mes, notice } = await searchParams;
   const [area, id, lesson] = ruta;
   if (
     ruta.length > 3 ||
@@ -31,6 +32,10 @@ export default async function StudentPage({
         <Notice ok={typeof ok === "string" ? ok : undefined} />
         {area === "perfil" ? (
           <StudentProfile person={person} />
+        ) : area === "plan" ? (
+          <StudentPlan person={person} notice={typeof notice === "string" ? notice : undefined} />
+        ) : area === "masterclasses" ? (
+          <Opportunities person={person} kind="masterclass" />
         ) : area === "pasantias" ? (
           <Opportunities person={person} />
         ) : !area || area === "cursos" || area === "agenda" || area === "explorar" ? (

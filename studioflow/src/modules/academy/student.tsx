@@ -15,10 +15,13 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  activities,
   dateLabel,
+  includesActivity,
   nowLocal,
   portal,
   resultLabel,
+  type ActivityKind,
   type Student,
   type Lesson,
   type Course,
@@ -28,7 +31,21 @@ import {
 import { catalogCourses, courses, lessons, submissions, internships, planLabel } from "./queries";
 import { Catalog } from "./catalog";
 import { Form } from "./form";
-import { Empty, Field, Notes, Row, Tag, Title, grid, list, panel, small, split } from "./ui";
+import {
+  Empty,
+  Field,
+  Notes,
+  Row,
+  Tag,
+  Title,
+  grid,
+  list,
+  panel,
+  periodLabel,
+  planName,
+  small,
+  split,
+} from "./ui";
 import { LessonVideo } from "./lesson-video";
 import { Agenda, AgendaList, events } from "./agenda";
 
@@ -56,18 +73,29 @@ function FirstCourse() {
     </section>
   );
 }
-function Plan({ person }: { person: Student }) {
+function Plan({ person, required }: { person: Student; required?: ActivityKind }) {
+  const subscription = person.billing_mode === "subscription";
+  const activate = subscription && !person.active;
   return (
-    <div className={panel + " space-y-2"}>
+    <div className={panel + " space-y-3"}>
       <Tag active={person.active}>{planLabel(person)}</Tag>
-      <h2 className="font-semibold">{person.plan}</h2>
-      <p className={small}>
-        Desde {dateLabel(person.start)}
-        {person.end ? " hasta " + dateLabel(person.end) : " · Sin vencimiento"}
-      </p>
-      {!person.active && (
+      <h2 className="font-semibold">{planName(person)}</h2>
+      <p className={small}>{periodLabel(person)}</p>
+      {required && (
+        <p className="text-sm">
+          {required === "masterclass"
+            ? "Las masterclasses presenciales están incluidas en el plan Full."
+            : "Para postularte a pasantías, necesitás el plan Full."}
+        </p>
+      )}
+      {!subscription && !person.active && (
         <p className={small}>Consultá con el estudio para habilitar el acceso a las clases.</p>
       )}
+      <Button asChild variant={activate || required ? "default" : "outline"}>
+        <Link href={portal + "/plan"}>
+          {activate && !person.paid_until ? "Elegir mi plan" : "Ver mi plan"} <ArrowRight />
+        </Link>
+      </Button>
     </div>
   );
 }
@@ -124,6 +152,7 @@ export async function StudentProfile({ person }: { person: Student }) {
 function Opportunity({ job }: { job: Internship }) {
   const future = job.start > nowLocal(),
     free = job.seats > 0;
+  const masterclass = job.kind === "masterclass";
   return (
     <article className={panel + " flex flex-col items-start gap-3"}>
       <Tag active={job.registered || free}>
@@ -137,7 +166,12 @@ function Opportunity({ job }: { job: Internship }) {
       </Tag>
       <div>
         <h3 className="text-lg font-semibold">{job.title}</h3>
-        {job.client && <p className={small}>{job.client}</p>}
+        {job.client && (
+          <p className={small}>
+            {masterclass ? "Con " : ""}
+            {job.client}
+          </p>
+        )}
       </div>
       <div className="space-y-2 text-sm">
         <p className="flex gap-2">
@@ -157,28 +191,49 @@ function Opportunity({ job }: { job: Internship }) {
             action={job.registered ? "cancel" : "apply"}
             id={job.id}
             secondary={job.registered}
-            confirm={job.registered ? "¿Querés liberar tu lugar en esta pasantía?" : undefined}
-            submit={job.registered ? "Cancelar inscripción" : "Postularme"}
+            confirm={
+              job.registered
+                ? "¿Querés liberar tu lugar en esta " + activities[job.kind].singular + "?"
+                : undefined
+            }
+            submit={job.registered ? "Cancelar inscripción" : masterclass ? "Inscribirme" : "Postularme"}
           />
         </div>
       )}
     </article>
   );
 }
-export async function Opportunities({ person }: { person: Student }) {
-  const jobs = await internships(person);
+export async function Opportunities({
+  person,
+  kind = "internship",
+}: {
+  person: Student;
+  kind?: ActivityKind;
+}) {
+  const allowed = includesActivity(person, kind);
+  const jobs = await internships(person, kind);
+  const masterclass = kind === "masterclass";
   const mine = jobs.filter((j) => j.registered),
     open = jobs.filter((j) => !j.registered);
   return (
     <>
       <Title
-        title="Pasantías"
-        subtitle="Tu lugar se confirma al postularte si hay cupo. Los horarios son de Buenos Aires."
+        title={activities[kind].title}
+        subtitle={
+          allowed
+            ? "Tu lugar se confirma al inscribirte si hay vacantes. Los horarios son de Buenos Aires."
+            : undefined
+        }
       />
-      {!person.active && <Plan person={person} />}
+      {!allowed && (
+        <Plan
+          person={person}
+          required={masterclass || person.billing_mode === "subscription" ? kind : undefined}
+        />
+      )}
       {mine.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-semibold">Mis pasantías</h2>
+          <h2 className="font-semibold">{masterclass ? "Mis masterclasses" : "Mis pasantías"}</h2>
           <div className={grid}>
             {mine.map((j) => (
               <Opportunity key={j.id} job={j} />
@@ -186,18 +241,24 @@ export async function Opportunities({ person }: { person: Student }) {
           </div>
         </section>
       )}
-      <section className="space-y-3">
-        <h2 className="font-semibold">Convocatorias</h2>
-        {open.length ? (
-          <div className={grid}>
-            {open.map((j) => (
-              <Opportunity key={j.id} job={j} />
-            ))}
-          </div>
-        ) : (
-          <Empty title="No hay otras convocatorias abiertas" />
-        )}
-      </section>
+      {allowed && (
+        <section className="space-y-3">
+          <h2 className="font-semibold">{masterclass ? "Próximas masterclasses" : "Convocatorias"}</h2>
+          {open.length ? (
+            <div className={grid}>
+              {open.map((j) => (
+                <Opportunity key={j.id} job={j} />
+              ))}
+            </div>
+          ) : (
+            <Empty
+              title={
+                masterclass ? "No hay otras masterclasses abiertas" : "No hay otras convocatorias abiertas"
+              }
+            />
+          )}
+        </section>
+      )}
     </>
   );
 }
@@ -384,6 +445,10 @@ export async function Classroom({
   lessonId?: string;
   month?: string;
 }) {
+  if (area === "agenda") {
+    const [classes, jobs] = await Promise.all([person.active ? lessons(person) : [], internships(person)]);
+    return <Agenda month={month} items={events(classes, jobs)} />;
+  }
   if (!person.active)
     return (
       <>
@@ -418,7 +483,6 @@ export async function Classroom({
   ]);
   const done = new Map(results.filter((r) => !r.retry).map((r) => [r.lesson_id, r]));
   const dates = events(classes, jobs);
-  if (area === "agenda") return <Agenda month={month} items={dates} />;
   if (id) {
     const course = items.find((c) => c.id === id);
     if (!course) notFound();
@@ -450,7 +514,9 @@ export async function Classroom({
               video={lesson.video}
               origin={new URL(process.env.APP_URL ?? "http://localhost:4174").origin}
             />
-            {lesson.details && <p className="whitespace-pre-wrap text-sm leading-relaxed">{lesson.details}</p>}
+            {lesson.details && (
+              <p className="whitespace-pre-wrap text-sm leading-relaxed">{lesson.details}</p>
+            )}
             <Assessment key={lesson.id + lesson.revision} lesson={lesson} result={done.get(lesson.id)} />
             {next && (
               <Button variant="outline" asChild>
@@ -473,7 +539,11 @@ export async function Classroom({
   if (area === "cursos")
     return (
       <>
-        <Title title="Mis cursos" subtitle={person.plan} actions={items.length ? <ExploreLink /> : undefined} />
+        <Title
+          title="Mis cursos"
+          subtitle={planName(person)}
+          actions={items.length ? <ExploreLink /> : undefined}
+        />
         {items.length ? cards : <FirstCourse />}
       </>
     );
@@ -483,13 +553,22 @@ export async function Classroom({
     <>
       <Title
         title={"Hola, " + person.name.split(" ")[0]}
-        subtitle={person.plan + (person.end ? " · Hasta " + dateLabel(person.end) : "")}
+        subtitle={planName(person) + " · " + periodLabel(person)}
+        actions={
+          <Button asChild variant="outline">
+            <Link href={portal + "/plan"}>
+              Mi plan <ArrowRight />
+            </Link>
+          </Button>
+        }
       />
       <div className={split}>
         {!items.length ? (
           <FirstCourse />
         ) : (
-          <section className={panel + " space-y-4 border-primary/20 bg-gradient-to-br from-card to-primary/5"}>
+          <section
+            className={panel + " space-y-4 border-primary/20 bg-gradient-to-br from-card to-primary/5"}
+          >
             <div className="flex items-center gap-2 text-sm font-medium text-primary">
               <PlayCircle size={19} />
               {next ? "Próxima clase" : "Tu avance"}

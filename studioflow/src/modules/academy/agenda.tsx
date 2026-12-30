@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { BookOpen, BriefcaseBusiness, ChevronLeft, ChevronRight } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, ChevronLeft, ChevronRight, Presentation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { dateLabel, portal, today, type Internship, type Lesson } from "./domain";
+import { activities, dateLabel, portal, today, type Internship, type Lesson } from "./domain";
 import { Empty, Row, Title, list, panel, small } from "./ui";
 
 export function events(lessons: Lesson[], jobs: Internship[]) {
@@ -20,8 +20,8 @@ export function events(lessons: Lesson[], jobs: Internship[]) {
       .map((j) => ({
         date: j.start,
         title: j.title,
-        type: "Pasantía",
-        href: portal + "/pasantias",
+        type: j.kind === "masterclass" ? "Masterclass presencial" : "Pasantía",
+        href: portal + activities[j.kind].path,
       })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -34,13 +34,21 @@ export function AgendaList({ items }: { items: ReturnType<typeof events> }) {
           href={item.href}
           title={item.title}
           detail={item.type + " · " + dateLabel(item.date)}
-          icon={item.type === "Clase" ? <BookOpen size={17} /> : <BriefcaseBusiness size={17} />}
+          icon={
+            item.type === "Clase" ? (
+              <BookOpen size={17} />
+            ) : item.type === "Pasantía" ? (
+              <BriefcaseBusiness size={17} />
+            ) : (
+              <Presentation size={17} />
+            )
+          }
         />
       ))}
     </div>
   ) : (
     <Empty title="No hay actividades agendadas">
-      Las clases con fecha y las pasantías confirmadas aparecerán acá.
+      Las clases con fecha y las actividades confirmadas aparecerán acá.
     </Empty>
   );
 }
@@ -54,11 +62,18 @@ export function Agenda({ items, month }: { items: ReturnType<typeof events>; mon
   const days = new Date(Date.UTC(year, m, 0)).getUTCDate();
   const move = (by: number) =>
     portal + "/agenda?mes=" + new Date(Date.UTC(year, m - 1 + by, 1)).toISOString().slice(0, 7);
-  const monthTitle = baseMonth.toLocaleDateString("es-AR", { month: "long", year: "numeric", timeZone: "UTC" });
+  const monthTitle = baseMonth.toLocaleDateString("es-AR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
   const rows = items.filter((item) => item.date.startsWith(selected));
   return (
     <>
-      <Title title="Agenda" subtitle="Clases programadas y pasantías confirmadas. Horarios de Buenos Aires." />
+      <Title
+        title="Agenda"
+        subtitle="Clases programadas y actividades confirmadas. Horarios de Buenos Aires."
+      />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,1fr)]">
         <section className={panel + " space-y-4"}>
           <div className="flex items-center justify-between gap-1">
@@ -93,7 +108,9 @@ export function Agenda({ items, month }: { items: ReturnType<typeof events>; mon
               const dayRows = rows.filter((r) => r.date.startsWith(date));
               const styles = cn(
                 "flex min-h-11 flex-col items-center justify-center rounded-lg text-sm sm:min-h-16",
-                dayRows.length ? "bg-primary/10 font-semibold text-primary hover:bg-primary/20" : "bg-muted/40",
+                dayRows.length
+                  ? "bg-primary/10 font-semibold text-primary hover:bg-primary/20"
+                  : "bg-muted/40",
                 date === current && "ring-2 ring-primary ring-inset",
               );
               return dayRows.length ? (

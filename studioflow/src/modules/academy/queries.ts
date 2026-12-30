@@ -3,9 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { canManageAcademy, getDefaultRouteForRole } from "@/lib/permissions/guards";
 import { requireAuthenticatedContext } from "@/modules/auth/queries";
-import { activePlan, canStudy, inCatalog, subscribed } from "./access";
+import { activePlan, canJoin, canStudy, inCatalog, subscribed } from "./access";
 import {
   today,
+  type ActivityKind,
   type Student,
   type Course,
   type CatalogCourse,
@@ -27,6 +28,7 @@ const localTime = (field: SQL) =>
   sql`to_char(${field} at time zone 'America/Argentina/Buenos_Aires','YYYY-MM-DD"T"HH24:MI')`;
 const studentCols = sql`p.id,p.full_name as name,p.email,p.phone,p.status,s.plan,
   to_char(s.starts_on,'YYYY-MM-DD') as start,to_char(s.ends_on,'YYYY-MM-DD') as end,s.all_courses,
+  s.billing_mode,s.paid_tier,to_char(s.paid_until at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as paid_until,
   (${activePlan}) as active`;
 
 export async function students(id?: string) {
@@ -89,17 +91,26 @@ export function submissions(studentId?: string, submissionId?: string, lessonId?
     ${submissionId ? sql`and a.id=${submissionId}` : sql``}
     order by (a.score is null) desc,a.submitted_at desc`);
 }
-export function internships(person?: Student) {
-  return getDb().execute<Internship>(sql`select i.id,i.title,i.client,i.location,i.details,
+export function internships(person?: Student, kind?: ActivityKind) {
+  // Without a category the student agenda only needs confirmed places.
+  // Existing registrations remain visible and cancellable after a plan change.
+  return getDb().execute<Internship>(sql`select i.id,i.kind,i.title,i.client,i.location,i.details,
     ${localTime(sql`i.starts_at`)} as start,${localTime(sql`i.ends_at`)} as end,
     i.capacity,i.published,i.capacity-(select count(*)::int from private.placements where internship_id=i.id) as seats,
-    ${person ? sql`exists(select 1 from private.placements r where r.student_id=${person.id} and r.internship_id=i.id)` : sql`false`} as registered
+    ${person ? sql`r.student_id is not null` : sql`false`} as registered
     from private.internships i
     ${
       person
-        ? sql`where (i.published and i.starts_at>now() and ${person.active}::boolean
-      and (i.starts_at at time zone 'America/Argentina/Buenos_Aires')::date between ${person.start}::date and coalesce(${person.end}::date,'infinity'::date))
-      or exists(select 1 from private.placements r where r.student_id=${person.id} and r.internship_id=i.id)`
+        ? sql`join private.students s on s.id=${person.id}
+      join public.profiles p on p.id=s.id and p.role='student' and p.status='active'
+      left join private.placements r on r.student_id=s.id and r.internship_id=i.id`
+        : sql``
+    }
+    where true ${kind ? sql`and i.kind=${kind}` : sql``}
+    ${
+      person
+        ? sql`and (r.student_id is not null
+      ${kind ? sql`or (i.published and i.starts_at>now() and ${canJoin})` : sql``})`
         : sql``
     }
     order by i.starts_at<now(), i.starts_at`);
@@ -112,6 +123,10 @@ export function placements(id: string) {
 }
 export function planLabel(person: Student) {
   if (person.status !== "active") return "Suspendido";
+  if (person.billing_mode === "subscription") {
+    if (person.active) return "Vigente";
+    return person.paid_until ? "Vencido" : "Sin activar";
+  }
   if (person.start > today()) return "Próximamente";
   return person.active ? "Vigente" : "Vencido";
 }

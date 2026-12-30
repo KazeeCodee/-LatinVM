@@ -2,7 +2,18 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { check, AcademyError, base, quizSchema, review, timeValue, videoId, type Answer } from "./domain";
+import {
+  activities,
+  check,
+  AcademyError,
+  base,
+  quizSchema,
+  review,
+  timeValue,
+  today,
+  videoId,
+  type Answer,
+} from "./domain";
 import { audit, lockActor, type Transaction } from "./transactions";
 import type { AuthenticatedProfile } from "@/modules/auth/types";
 
@@ -17,12 +28,14 @@ async function saveStudent(form: FormData, actor: AuthenticatedProfile) {
   const creating = !read("id");
   const name = title.parse(read("name"));
   const phone = z.string().max(40).parse(read("phone"));
-  const plan = title.parse(read("plan"));
-  const start = date.parse(read("start"));
-  const end = read("end") ? date.parse(read("end")) : null;
+  const mode = z.enum(["manual", "subscription"]).parse(read("billing_mode"));
+  const manual = mode === "manual";
+  const plan = manual ? title.parse(read("plan")) : "Suscripción";
+  const start = manual ? date.parse(read("start")) : today();
+  const end = manual && read("end") ? date.parse(read("end")) : null;
   check(!end || start <= end, "El vencimiento debe ser posterior al inicio del plan.");
-  const all = read("access") === "all";
-  const courses = [...new Set(z.array(id).max(500).parse(form.getAll("course")))];
+  const all = !manual || read("access") === "all";
+  const courses = all ? [] : [...new Set(z.array(id).max(500).parse(form.getAll("course")))];
   check(all || courses.length, "Elegí al menos un curso para este plan.");
   const status = z.enum(["active", "suspended"]).parse(read("status"));
   let studentId: string;
@@ -48,16 +61,22 @@ async function saveStudent(form: FormData, actor: AuthenticatedProfile) {
       if (creating) {
         await tx.execute(sql`insert into public.profiles(id,full_name,email,phone,role,status)
           values(${studentId},${name},${email},${phone || null},'student',${status})`);
+        await tx.execute(sql`insert into private.students(id,plan,starts_on,ends_on,all_courses,billing_mode)
+          values(${studentId},${plan},${start},${end},${all},${mode})`);
       } else {
+        // A profile edit may never change the billing mode or grant paid access.
         const [updated] =
           await tx.execute(sql`update public.profiles set full_name=${name},phone=${phone || null},status=${status},updated_at=now()
-          where id=${studentId} and role='student' returning id`);
-        check(updated, "No encontramos al estudiante.");
+          where id=${studentId} and role='student'
+          and exists(select 1 from private.students where id=${studentId} and billing_mode=${mode})
+          returning id`);
+        check(updated, "No encontramos al estudiante con esa modalidad de acceso.");
+        if (manual) {
+          await tx.execute(sql`update private.students set plan=${plan},starts_on=${start},ends_on=${end},all_courses=${all}
+            where id=${studentId} and billing_mode='manual'`);
+          await tx.execute(sql`delete from private.enrollments where student_id=${studentId}`);
+        }
       }
-      await tx.execute(sql`insert into private.students(id,plan,starts_on,ends_on,all_courses)
-        values(${studentId},${plan},${start},${end},${all})
-        on conflict(id) do update set plan=excluded.plan,starts_on=excluded.starts_on,ends_on=excluded.ends_on,all_courses=excluded.all_courses`);
-      await tx.execute(sql`delete from private.enrollments where student_id=${studentId}`);
       if (!all)
         await tx.execute(sql`insert into private.enrollments(student_id,course_id) values
         ${sql.join(
@@ -148,7 +167,7 @@ export async function manage(action: string, form: FormData, actor: Authenticate
       );
       check(lesson, "La clase cambió. Recargá la página antes de guardar.");
       destination = base + "/cursos/" + parent;
-    } else if (action === "internship") {
+    } else if (action === "internship" || action === "masterclass") {
       const location = title.parse(read("location"));
       const client = z.string().max(140).parse(read("client"));
       const start = timeValue(read("start")),
@@ -159,20 +178,23 @@ export async function manage(action: string, form: FormData, actor: Authenticate
         const [current] = await tx.execute<{
           same: boolean;
         }>(sql`select (starts_at=${start} and ends_at=${end}) as same
-          from private.internships where id=${key} for update`);
-        check(current, "No encontramos la pasantía.");
+          from private.internships where id=${key} and kind=${action} for update`);
+        check(current, "No encontramos la " + activities[action].singular + ".");
         const [used] = await tx.execute<{ n: number }>(
           sql`select count(*)::int as n from private.placements where internship_id=${key}`,
         );
         check(used.n <= capacity, "Ya hay más inscriptos que el nuevo cupo.");
-        check(!used.n || current.same, "Ya hay inscriptos. Conservá los horarios para evitar superposiciones.");
+        check(
+          !used.n || current.same,
+          "Ya hay inscriptos. Conservá los horarios para evitar superposiciones.",
+        );
         await tx.execute(sql`update private.internships set title=${name},client=${client},location=${location},details=${description},
           starts_at=${start},ends_at=${end},capacity=${capacity},published=${published} where id=${key}`);
       } else {
-        await tx.execute(sql`insert into private.internships(id,title,client,location,details,starts_at,ends_at,capacity,published)
-          values(${key},${name},${client},${location},${description},${start},${end},${capacity},${published})`);
+        await tx.execute(sql`insert into private.internships(id,kind,title,client,location,details,starts_at,ends_at,capacity,published)
+          values(${key},${action},${name},${client},${location},${description},${start},${end},${capacity},${published})`);
       }
-      destination = base + "/pasantias/" + key;
+      destination = base + activities[action].path + "/" + key;
     } else throw new AcademyError("Acción desconocida.");
     await audit(tx, actor, action + (editing ? ".updated" : ".created"), key);
     return destination;

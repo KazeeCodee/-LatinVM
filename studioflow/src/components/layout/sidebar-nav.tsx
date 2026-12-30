@@ -13,6 +13,7 @@ import {
   UserRound,
   ContactRound,
   CreditCard,
+  Presentation,
   Globe,
   LayoutDashboard,
   LoaderCircle,
@@ -78,8 +79,10 @@ const adminGroups: NavGroup[] = [
     items: [
       { href: "/admin/formacion/cursos", label: "Cursos", icon: BookOpen },
       { href: "/admin/formacion/estudiantes", label: "Estudiantes", icon: GraduationCap },
+      { href: "/admin/formacion/suscripciones", label: "Suscripciones", icon: CreditCard },
       { href: "/admin/formacion/correcciones", label: "Correcciones", icon: ListChecks },
       { href: "/admin/formacion/pasantias", label: "Pasantías", icon: BriefcaseBusiness },
+      { href: "/admin/formacion/masterclasses", label: "Masterclasses", icon: Presentation },
     ],
   },
   {
@@ -99,6 +102,8 @@ const studentGroups: NavGroup[] = [
     { href: "/estudiante/explorar", label: "Explorar cursos", icon: Compass },
     { href: "/estudiante/agenda", label: "Agenda", icon: CalendarDays },
     { href: "/estudiante/pasantias", label: "Pasantías", icon: BriefcaseBusiness },
+    { href: "/estudiante/masterclasses", label: "Masterclasses", icon: Presentation },
+    { href: "/estudiante/plan", label: "Mi plan", icon: CreditCard },
     { href: "/estudiante/perfil", label: "Mi perfil", icon: UserRound },
   ] },
 ];

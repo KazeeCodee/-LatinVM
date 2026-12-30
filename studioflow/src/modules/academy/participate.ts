@@ -2,39 +2,49 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import type { AuthenticatedProfile } from "@/modules/auth/types";
-import { check, mark, portal, type Question } from "./domain";
+import { activities, check, mark, portal, type ActivityKind, type Question } from "./domain";
 import { audit, type Transaction } from "./transactions";
-import { activePlan, canStudy, inCatalog } from "./access";
+import { activePlan, canJoin, canStudy, inCatalog } from "./access";
 
 async function reserve(tx: Transaction, student: string, key: string, cancel: boolean) {
   // Order student and vacancy locks consistently. Check counts after waiting for the lock.
   const [place] = await tx.execute<{
+    kind: ActivityKind;
     capacity: number;
-    published: boolean;
-    future: boolean;
-    valid: boolean;
   }>(sql`
-    select i.capacity,i.published,i.starts_at>now() as future,
-      (i.starts_at at time zone 'America/Argentina/Buenos_Aires')::date between s.starts_on and coalesce(s.ends_on,'infinity'::date) as valid
-    from private.internships i cross join private.students s where i.id=${key} and s.id=${student} for update of i`);
-  check(place?.future, "Esta pasantía ya comenzó o no está disponible.");
+    select i.kind,i.capacity
+    from private.internships i join private.students s on s.id=${student}
+    join public.profiles p on p.id=s.id
+    where i.id=${key} and i.starts_at>now()
+      ${
+        cancel
+          ? sql`and exists(select 1 from private.placements r where r.student_id=s.id and r.internship_id=i.id)`
+          : sql`and i.published and ${canJoin}`
+      }
+    for update of i`);
+  check(
+    place,
+    cancel
+      ? "Ya no podés cancelar esta inscripción."
+      : "Esta actividad no está disponible para tu plan o ya comenzó.",
+  );
   if (cancel) {
     const [removed] = await tx.execute(
       sql`delete from private.placements where student_id=${student} and internship_id=${key} returning student_id`,
     );
     check(removed, "La inscripción ya se canceló.");
-    return;
+    return place.kind;
   }
-  check(place.published && place.valid, "La convocatoria cerró o está fuera de la vigencia de tu plan.");
   const [used] = await tx.execute<{ count: number }>(
     sql`select count(*)::int as count from private.placements where internship_id=${key}`,
   );
-  check(used.count < place.capacity, "Se ocupó el último lugar. Elegí otra pasantía.");
+  check(used.count < place.capacity, "Se ocupó el último lugar. Elegí otra actividad.");
   const [overlap] = await tx.execute(sql`select r.internship_id from private.placements r
     join private.internships a on r.internship_id=a.id join private.internships b on b.id=${key}
     where r.student_id=${student} and a.starts_at<b.ends_at and b.starts_at<a.ends_at limit 1`);
-  check(!overlap, "Ya tenés una pasantía confirmada en ese horario.");
+  check(!overlap, "Ya tenés una actividad confirmada en ese horario.");
   await tx.execute(sql`insert into private.placements(internship_id,student_id) values(${key},${student})`);
+  return place.kind;
 }
 
 export async function participate(action: string, form: FormData, actor: AuthenticatedProfile) {
@@ -66,9 +76,9 @@ export async function participate(action: string, form: FormData, actor: Authent
       return portal + "/cursos/" + key;
     }
     if (action === "apply" || action === "cancel") {
-      await reserve(tx, student, key, action === "cancel");
-      await audit(tx, actor, action === "apply" ? "internship.joined" : "internship.cancelled", key);
-      return portal + "/pasantias";
+      const kind = await reserve(tx, student, key, action === "cancel");
+      await audit(tx, actor, kind + (action === "apply" ? ".joined" : ".cancelled"), key);
+      return portal + activities[kind].path;
     }
     check(action === "submit", "Acción no disponible.");
     const [lesson] = await tx.execute<{ questions: Question[]; course_id: string; revision: string }>(sql`
