@@ -1,3 +1,4 @@
+import { DeliveryPanel } from "@/modules/deliveries/panel";
 import { BackLink } from "@/components/layout/back-link";
 import { BookingDetail } from "@/components/bookings/booking-detail";
 import { hasAbility } from "@/lib/permissions/guards";
@@ -33,6 +34,7 @@ export default async function AdminBookingDetailPage({
       <BookingDetail
         role={profile.role}
         booking={booking}
+        delivery={<DeliveryPanel booking={booking} profile={profile} />}
         allowCancel={hasAbility(profile, "cancel")}
         allowReschedule={hasAbility(profile, "reschedule")}
       />

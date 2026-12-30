@@ -1,5 +1,7 @@
 # LatinVM · Gestión del estudio
 
+La [guía de grabaciones](docs/grabaciones.md) explica cómo entregar la carpeta de Drive de una sesión, controlar su vencimiento y gestionar la recuperación con pago.
+
 La [guía de Formación](docs/formacion.md) explica cómo habilitar estudiantes, publicar clases y cuestionarios, corregir entregas y gestionar pasantías.
 
 Esta copia de StudioFlow se mantiene dentro del [proyecto web de LatinVM](../README.md). Usá credenciales, usuarios, almacenamiento y base de datos propios de LatinVM. Los comandos de esta guía se ejecutan desde `studioflow/`. Los archivos de `.github/workflows/` se conservan como referencia de la aplicación original y no se ejecutan desde esta subcarpeta.

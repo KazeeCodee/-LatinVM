@@ -1,7 +1,9 @@
 import { hourCount } from "@/lib/quota-label";
 import { calculateBookingQuota } from "@/services/bookings/calculate-booking-quota";
 import { pageSize, searchPattern } from "@/lib/list-page";
-import { and, desc, eq, gt, ilike, inArray, lt, ne, or } from "drizzle-orm";
+import { and, desc, eq, gt, ilike, inArray, lt, ne, or, sql } from "drizzle-orm";
+import type { DeliveryFilter } from "@/modules/deliveries/domain";
+import { deliveries, deliveryCondition, deliveryDates, deliveryJoin, withDelivery } from "@/modules/deliveries/storage";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { isStaffRole } from "@/lib/permissions/roles";
@@ -50,6 +52,16 @@ function formatStatusLabel(status: string) {
 
 function formatAuditLabel(action: string) {
   switch (action) {
+    case "delivery.published":
+      return "Grabaciones publicadas";
+    case "delivery.updated":
+      return "Carpeta corregida sin cambiar el vencimiento";
+    case "delivery.withdrawn":
+      return "Entrega retirada";
+    case "delivery.requested":
+      return "El miembro solicitó recuperar sus grabaciones";
+    case "delivery.reactivated":
+      return "Pago confirmado y entrega reactivada";
     case "booking.created":
       return "Reserva creada";
     case "booking.cancelled":
@@ -432,10 +444,10 @@ export async function getOverlappingBookingsExcludingCurrent(
     );
 }
 
-export async function listAdminBookings(query = "", page = 1) {
+export async function listAdminBookings(query = "", page = 1, filter: DeliveryFilter = "all", includeDeliveries = false) {
   const db = getDb();
 
-  return db
+  const rows = await db
     .select({
       id: bookings.id,
       startsAt: bookings.startsAt,
@@ -445,17 +457,26 @@ export async function listAdminBookings(query = "", page = 1) {
       memberName: members.fullName,
       spaceName: spaces.name,
       memberId: members.id,
+      delivery: deliveryDates,
     })
     .from(bookings)
     .innerJoin(members, eq(members.id, bookings.memberId))
     .innerJoin(spaces, eq(spaces.id, bookings.spaceId))
-    .where(query ? or(
-      ilike(members.fullName, searchPattern(query)),
-      ilike(spaces.name, searchPattern(query)),
-    ) : undefined)
-    .orderBy(desc(bookings.startsAt), desc(bookings.id))
+    .leftJoin(deliveries, includeDeliveries ? deliveryJoin : sql`false`)
+    .where(and(
+      includeDeliveries ? deliveryCondition(filter) : undefined,
+      query ? or(
+        ilike(members.fullName, searchPattern(query)),
+        ilike(spaces.name, searchPattern(query)),
+      ) : undefined,
+    ))
+    .orderBy(
+      includeDeliveries && filter === "expired" ? desc(deliveries.expiresAt) : desc(bookings.startsAt),
+      desc(bookings.id),
+    )
     .limit(pageSize + 1)
     .offset((page - 1) * pageSize);
+  return rows.map(withDelivery);
 }
 
 export async function listCalendarEntries({
@@ -544,9 +565,9 @@ export async function listCalendarEntries({
   ].sort((a, b) => a.start.localeCompare(b.start));
 }
 
-export async function listMemberBookings(profileId: string, query = "", page = 1) {
+export async function listMemberBookings(profileId: string, query = "", page = 1, filter: DeliveryFilter = "all") {
   const db = getDb();
-  return db
+  const rows = await db
     .select({
       id: bookings.id,
       startsAt: bookings.startsAt,
@@ -554,17 +575,21 @@ export async function listMemberBookings(profileId: string, query = "", page = 1
       status: bookings.status,
       quotaConsumed: bookings.quotaConsumed,
       spaceName: spaces.name,
+      delivery: deliveryDates,
     })
     .from(bookings)
     .innerJoin(spaces, eq(spaces.id, bookings.spaceId))
     .innerJoin(members, eq(members.id, bookings.memberId))
+    .leftJoin(deliveries, and(deliveryJoin, eq(members.status, "active")))
     .where(and(
       eq(members.profileId, profileId),
+      deliveryCondition(filter === "recordings" ? filter : "all"),
       query ? ilike(spaces.name, searchPattern(query)) : undefined,
     ))
     .orderBy(desc(bookings.startsAt), desc(bookings.id))
     .limit(pageSize + 1)
     .offset((page - 1) * pageSize);
+  return rows.map(withDelivery);
 }
 
 export async function getBookingForCancellation(

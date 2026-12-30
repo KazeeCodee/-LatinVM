@@ -1,33 +1,32 @@
-import { parseListParams, pageSize, type ListParams } from "@/lib/list-page";
-import { ListPagination } from "@/components/layout/list-pagination";
-import { PageHeader } from "@/components/layout/page-header";
-import { BookingStatusBadge } from "@/components/ui/status-badge";
-import { ActionForm } from "@/components/forms/action-form";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { BookingTimeCells } from "@/components/bookings/booking-time-cells";
-import { cancelBookingAction } from "@/modules/bookings/actions";
-import { listMemberBookings } from "@/modules/bookings/queries";
-import { requireMemberContext } from "@/modules/auth/queries";
+import { bookingFilter } from "@/components/bookings/booking-filter";
+import { BookingHistory, type BookingListParams } from "@/components/bookings/booking-history";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { parseListParams } from "@/lib/list-page";
+import { requireMemberContext } from "@/modules/auth/queries";
+import { listMemberBookings } from "@/modules/bookings/queries";
+import { DELIVERY_DAYS } from "@/modules/deliveries/domain";
 
 export const metadata = { title: "Mis reservas" };
 
 export default async function MemberBookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<ListParams>;
+  searchParams: Promise<BookingListParams>;
 }) {
   const { profile } = await requireMemberContext();
-  const { query, page } = parseListParams(await searchParams);
-  const items = await listMemberBookings(profile.id, query, page);
+  const params = await searchParams;
+  const { query, page } = parseListParams(params);
+  const filter = bookingFilter(profile.role, params.entregas);
+  const items = await listMemberBookings(profile.id, query, page, filter);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Mis reservas"
+        subtitle={`Tenés ${DELIVERY_DAYS} días para descargar tus grabaciones desde que el estudio las publica.`}
         actions={
           <Button asChild>
             <Link href="/member/bookings/new">
@@ -37,68 +36,7 @@ export default async function MemberBookingsPage({
           </Button>
         }
       />
-
-      {query ? (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="break-all">Resultados para “{query}”</span>
-          <Link className="underline" href="/member/bookings">Limpiar búsqueda</Link>
-        </div>
-      ) : null}
-
-      <Card className="rounded-xl border-border">
-        <CardHeader>
-          <CardTitle>Historial</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table className="records">
-            <TableHeader>
-              <TableRow>
-                <TableHead>Espacio</TableHead>
-                <TableHead>Fecha</TableHead>
-                <TableHead>Horario</TableHead>
-                <TableHead>Horas del plan</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead><span className="sr-only">Acciones</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-muted-foreground">
-                    {query ? "No se encontraron reservas para esa búsqueda." : "Todavía no hay reservas."}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                items.slice(0, pageSize).map((booking) => (
-                  <TableRow key={booking.id}>
-                    <TableCell data-label="Espacio">{booking.spaceName}</TableCell>
-                    <BookingTimeCells startsAt={booking.startsAt} endsAt={booking.endsAt} />
-                    <TableCell data-label="Horas del plan">{booking.quotaConsumed}</TableCell>
-                    <TableCell data-label="Estado"><BookingStatusBadge status={booking.status} /></TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button asChild variant="ghost">
-                          <Link href={`/member/bookings/${booking.id}`}>Ver detalle</Link>
-                        </Button>
-                        {booking.status === "confirmed" && booking.startsAt > new Date() ? (
-                          <ActionForm action={cancelBookingAction} confirmLabel="Cancelar reserva" confirmation="¿Cancelar esta reserva? El reintegro depende de la anticipación. Consultá el detalle si tenés dudas.">
-                            <input type="hidden" name="bookingId" value={booking.id} />
-                            <input type="hidden" name="redirectTo" value="/member/bookings" />
-                            <Button type="submit" variant="outline">
-                              Cancelar
-                            </Button>
-                          </ActionForm>
-                        ) : null}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-      <ListPagination path="/member/bookings" page={page} query={query} rows={items.length} />
+      <BookingHistory audience="member" canCancel items={items} filter={filter} query={query} page={page} />
     </div>
   );
 }

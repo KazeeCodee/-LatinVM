@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemberOverview } from "@/components/member/member-overview";
+import { deliverySummary } from "@/modules/deliveries/domain";
 
 describe("MemberOverview", () => {
   beforeEach(() => {
@@ -8,6 +9,23 @@ describe("MemberOverview", () => {
     vi.setSystemTime(new Date("2026-04-01T12:00:00Z"));
   });
   afterEach(() => { vi.useRealTimers(); });
+
+  it("destaca el vencimiento y permite volver a la reserva sin plan activo", () => {
+    const delivery = deliverySummary({
+      publishedAt: new Date("2026-03-09T12:00:00Z"),
+      expiresAt: new Date("2026-04-08T12:00:00Z"),
+      requestedAt: null,
+    });
+    render(<MemberOverview
+      data={{ memberName: "Ana", activePlan: null, upcomingBookingsCount: 0, nextBooking: null }}
+      expiring={[{ bookingId: "session-1", spaceName: "Sala A", startsAt: delivery.publishedAt, delivery }]}
+    />);
+    expect(screen.getByText("Grabaciones por vencer")).toBeVisible();
+    expect(screen.getByText("Quedan 7 días")).toBeVisible();
+    expect(screen.getByText("Hasta el 08/04/2026 · 09:00")).toBeVisible();
+    expect(screen.getByRole("link", { name: /Sala A/ })).toHaveAttribute("href", "/member/bookings/session-1#entrega");
+    expect(screen.getByRole("link", { name: /Ver historial/ })).toHaveAttribute("href", "/member/bookings");
+  });
 
   it("deja de ofrecer reservas y saldo al vencer aunque el plan siga asignado", () => {
     const endsAt = new Date();

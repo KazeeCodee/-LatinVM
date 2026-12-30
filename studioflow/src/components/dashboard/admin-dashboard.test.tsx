@@ -7,6 +7,7 @@ describe("AdminDashboard", () => {
       <AdminDashboard
         now={new Date("2026-03-31T13:00:00Z")}
         role="admin"
+        recoveryRequests={2}
         data={{
           metrics: {
             bookingsToday: 7,
@@ -52,6 +53,7 @@ describe("AdminDashboard", () => {
     expect(screen.getByRole("link", { name: "Reservas hoy" })).toHaveAttribute("href", "/admin/calendar?view=day");
     expect(screen.getByRole("link", { name: "Horas esta semana" })).toHaveAttribute("href", "/admin/calendar?view=week");
     expect(screen.getByText("22 h")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Solicitudes de recuperación.*2 pendientes/i })).toHaveAttribute("href", "/admin/bookings?entregas=requests");
     expect(screen.getByText("Agenda de hoy")).toBeInTheDocument();
     expect(screen.getByText("Ana Perez")).toBeInTheDocument();
     expect(screen.getByText("Uso por espacio")).toBeInTheDocument();
@@ -63,6 +65,7 @@ describe("AdminDashboard", () => {
     render(
       <AdminDashboard
         role="operator"
+        recoveryRequests={3}
         now={new Date("2026-06-01T02:59:00Z")}
         data={{
           metrics: {
@@ -74,6 +77,7 @@ describe("AdminDashboard", () => {
       />,
     );
     expect(screen.getByText(/domingo, 31 de mayo/i)).toBeVisible();
+    expect(screen.queryByText("Solicitudes de recuperación")).not.toBeInTheDocument();
     for (const link of screen.getAllByRole("link")) {
       expect(link.getAttribute("href")).toMatch(/^\/admin\/(bookings|calendar)(\?view=(day|week))?$/);
     }

@@ -21,8 +21,9 @@ describe("GET /api/cron/notifications", () => {
     sendDailyReminderNotifications.mockResolvedValue({
       staffDigestCount: 1,
       memberReminderCount: 2,
-      attempted: 3,
-      sent: 2,
+      deliveryReminderCount: 1,
+      attempted: 4,
+      sent: 3,
       skipped: 1,
       failed: 0,
     });
@@ -54,8 +55,9 @@ describe("GET /api/cron/notifications", () => {
       ok: true,
       staffDigestCount: 1,
       memberReminderCount: 2,
-      attempted: 3,
-      sent: 2,
+      deliveryReminderCount: 1,
+      attempted: 4,
+      sent: 3,
       skipped: 1,
       failed: 0,
     });

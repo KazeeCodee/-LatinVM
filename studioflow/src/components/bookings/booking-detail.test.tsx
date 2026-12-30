@@ -9,6 +9,22 @@ describe("BookingDetail", () => {
   });
   afterEach(() => { vi.useRealTimers(); });
 
+  it("prioriza las grabaciones y el historial cuando la sesión ya pasó", () => {
+    render(<BookingDetail role="member" delivery={<div>Grabaciones de la sesión</div>} booking={{
+      id: "old", status: "completed", memberPlanStatus: null,
+      startsAt: new Date("2026-03-30T12:00:00Z"), endsAt: new Date("2026-03-30T14:00:00Z"),
+      createdAt: new Date("2026-03-28T11:00:00Z"), updatedAt: new Date("2026-03-30T14:00:00Z"),
+      lastRenewedAt: null, durationHours: 2, quotaConsumed: 2, cancellationReason: null,
+      cancelledAt: null, currentHourlyCost: 1, remainingHours: null,
+      memberName: "Ana", memberEmail: "ana@example.com", spaceName: "Sala",
+      cancellationPolicyHours: 24, timeline: [],
+    }} />);
+    expect(screen.getByText("Grabaciones de la sesión")).toBeVisible();
+    expect(screen.getByText("Historial de la reserva")).toBeVisible();
+    expect(screen.queryByText("Reprogramar reserva")).toBeNull();
+    expect(screen.queryByText("Cancelar reserva")).toBeNull();
+  });
+
   it("avisa antes de cancelar o reprogramar una reserva del ciclo anterior", () => {
     render(<BookingDetail role="member" booking={{
       id: "test", status: "confirmed", memberPlanStatus: "active",

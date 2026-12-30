@@ -88,6 +88,33 @@ export function renderMemberReminderEmail({
   return { subject, text, html };
 }
 
+export function renderDeliveryExpiryEmail({
+  bookingId,
+  memberName,
+  spaceName,
+  startsAt,
+  expiresAt,
+  appUrl,
+}: {
+  bookingId: string;
+  memberName: string;
+  spaceName: string;
+  startsAt: Date;
+  expiresAt: Date;
+  appUrl: string;
+}): EmailContent {
+  const detailUrl = new URL(`/member/bookings/${encodeURIComponent(bookingId)}`, appUrl).href;
+  const session = formatStudioDateTime(startsAt);
+  const expiry = formatStudioDateTime(expiresAt);
+  const subject = "LatinVM · Última semana para descargar tus grabaciones";
+  const message = `Podés descargar las grabaciones de tu sesión en ${spaceName} del ${session} hasta el ${expiry} (hora de Buenos Aires).`;
+  const action = "Entrá a tu reserva y guardá una copia antes de que venza el acceso.";
+  const text = `Hola, ${memberName}.\n\n${message}\n${action}\n\n${detailUrl}`;
+  const html = `<p>Hola, ${escapeHtml(memberName)}.</p><p>${escapeHtml(message)}</p><p>${action}</p><p><a href="${escapeHtml(detailUrl)}">Ver mi reserva</a></p>`;
+
+  return { subject, text, html };
+}
+
 export function renderBookingTransactionalEmail({
   memberName,
   spaceName,

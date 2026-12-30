@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {
   CalendarDays,
+  ChevronRight,
+  Clock3,
   CreditCard,
   MapPinned,
   Sparkles,
@@ -8,7 +10,7 @@ import {
   WalletCards,
   CalendarClock,
 } from "lucide-react";
-import { formatStudioDateTime, formatStudioDayMonth } from "@/lib/datetime";
+import { formatStudioDate, formatStudioDateTime, formatStudioDayMonth, formatStudioTime } from "@/lib/datetime";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,12 +22,14 @@ import {
 import { StatCard } from "@/components/ui/stat-card";
 import { QuotaBar } from "@/components/ui/quota-bar";
 import type { MemberPortalSnapshot } from "@/modules/member-portal/queries";
+import type { listExpiringDeliveries } from "@/modules/deliveries/queries";
 
 type MemberOverviewProps = {
   data: MemberPortalSnapshot;
+  expiring?: Awaited<ReturnType<typeof listExpiringDeliveries>>;
 };
 
-export function MemberOverview({ data }: MemberOverviewProps) {
+export function MemberOverview({ data, expiring = [] }: MemberOverviewProps) {
   const plan = data.activePlan;
   const expired = Boolean(plan && plan.endsAt <= new Date());
   const canBook = Boolean(plan && !expired && plan.quotaRemaining > 0);
@@ -34,6 +38,48 @@ export function MemberOverview({ data }: MemberOverviewProps) {
 
   return (
     <div className="space-y-6">
+      {expiring.length > 0 && (
+        <section aria-labelledby="expiring-recordings" className="overflow-hidden rounded-xl border border-amber-300/70 bg-amber-50/70 dark:border-amber-500/40 dark:bg-amber-500/5">
+          <div className="flex items-start gap-3 px-4 py-3">
+            <Clock3 aria-hidden className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-400" />
+            <div>
+              <h2 id="expiring-recordings" className="font-semibold">Grabaciones por vencer</h2>
+              <p className="text-sm text-muted-foreground">
+                Descargá tus archivos antes de que venza el acceso. Horarios de Buenos Aires.
+              </p>
+            </div>
+          </div>
+          <ul className="divide-y border-t bg-card">
+            {expiring.map(({ bookingId, spaceName, startsAt, delivery }) => (
+              <li key={bookingId}>
+                <Link
+                  href={`/member/bookings/${bookingId}#entrega`}
+                  prefetch={false}
+                  className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-muted/60"
+                >
+                  <div className="grid min-w-0 grow gap-1 [overflow-wrap:anywhere] sm:grid-cols-2 sm:items-center">
+                    <div>
+                      <p className="font-semibold">{spaceName}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Sesión del {formatStudioDate(startsAt)} · {formatStudioTime(startsAt)}
+                      </p>
+                    </div>
+                    <div className="sm:text-right">
+                      <p className="font-medium text-amber-800 dark:text-amber-300">
+                        {delivery.daysLeft <= 1 ? "Últimas 24 horas" : `Quedan ${delivery.daysLeft} días`}
+                      </p>
+                      <time dateTime={delivery.expiresAt.toISOString()} className="text-xs text-muted-foreground">
+                        Hasta el {formatStudioDate(delivery.expiresAt)} · {formatStudioTime(delivery.expiresAt)}
+                      </time>
+                    </div>
+                  </div>
+                  <ChevronRight aria-hidden className="size-4 shrink-0 text-primary" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* ── Left column: hero + secondary metrics ──────────────────────── */}
         <div className="space-y-4">
@@ -99,7 +145,7 @@ export function MemberOverview({ data }: MemberOverviewProps) {
                   Próximos pasos
                 </CardTitle>
                 <CardDescription className="mt-0.5 text-sm">
-                  Todo lo importante para reservar sin perder visibilidad sobre tu plan.
+                  Tus reservas y la vigencia del plan.
                 </CardDescription>
               </div>
             </div>
@@ -117,7 +163,7 @@ export function MemberOverview({ data }: MemberOverviewProps) {
                   {data.upcomingBookingsCount} {data.upcomingBookingsCount === 1 ? "reserva" : "reservas"} por delante
                 </p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  <Link href="/member/bookings" className="text-primary underline">Consultá tus horarios y plazos de cancelación</Link>
+                  <Link href="/member/bookings" className="text-primary underline">Ver historial y próximas reservas</Link>
                 </p>
               </div>
             </article>

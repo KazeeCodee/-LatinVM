@@ -1,12 +1,20 @@
+import Link from "next/link";
+import { FolderClosed } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
 import { MemberOverview } from "@/components/member/member-overview";
+import { Button } from "@/components/ui/button";
 import { requireMemberContext } from "@/modules/auth/queries";
+import { listExpiringDeliveries } from "@/modules/deliveries/queries";
 import { getMemberPortalSnapshot } from "@/modules/member-portal/queries";
 
 export const metadata = { title: "Mi estudio" };
 
 export default async function MemberHomePage() {
   const { profile } = await requireMemberContext();
-  const data = await getMemberPortalSnapshot(profile.id);
+  const [data, expiring] = await Promise.all([
+    getMemberPortalSnapshot(profile.id),
+    listExpiringDeliveries(profile.id),
+  ]);
 
   if (!data) {
     return (
@@ -21,8 +29,17 @@ export default async function MemberHomePage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold tracking-tight">Mi estudio</h1>
-      <MemberOverview data={data} />
+      <PageHeader
+        title="Mi estudio"
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/member/bookings?entregas=recordings">
+              <FolderClosed aria-hidden /> Mis grabaciones
+            </Link>
+          </Button>
+        }
+      />
+      <MemberOverview data={data} expiring={expiring} />
     </div>
   );
 }

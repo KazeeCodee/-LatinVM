@@ -1,4 +1,7 @@
+import Link from "next/link";
+import { CalendarDays, FolderClosed } from "lucide-react";
 import { MemberProfileSettings } from "@/components/member/member-profile-settings";
+import { Button } from "@/components/ui/button";
 import { requireMemberContext } from "@/modules/auth/queries";
 import {
   changeMemberPasswordAction,
@@ -31,6 +34,21 @@ export default async function MemberProfilePage() {
           Actualizá tu información básica y cambiá la contraseña de acceso cuando lo necesites.
         </p>
       </div>
+
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-4 shadow-xs sm:p-5">
+        <div>
+          <h2 className="font-semibold">Reservas y grabaciones</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Consultá tus sesiones y los archivos que compartió el estudio.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href="/member/bookings"><CalendarDays aria-hidden /> Mis reservas</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/member/bookings?entregas=recordings"><FolderClosed aria-hidden /> Mis grabaciones</Link>
+          </Button>
+        </div>
+      </section>
 
       <MemberProfileSettings
         profile={memberProfile}

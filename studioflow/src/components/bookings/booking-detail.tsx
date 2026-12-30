@@ -43,6 +43,7 @@ type BookingDetailData = {
 };
 
 type BookingDetailProps = {
+  delivery?: React.ReactNode;
   role: AppRole;
   allowCancel?: boolean;
   allowReschedule?: boolean;
@@ -54,6 +55,7 @@ type BookingDetailProps = {
 export function BookingDetail({
   role,
   booking,
+  delivery,
   allowCancel = role !== "collaborator",
   allowReschedule = role !== "collaborator",
   cancelAction = cancelBookingAction,
@@ -62,8 +64,10 @@ export function BookingDetail({
   const redirectTo = role === "member" ? `/member/bookings/${booking.id}` : `/admin/bookings/${booking.id}`;
   const isFuture = booking.startsAt > new Date();
   const activePlan = booking.memberPlanStatus === "active";
-  const canReschedule = isFuture && booking.status === "confirmed" && activePlan;
-  const canCancel = isFuture && (booking.status === "pending" || booking.status === "confirmed");
+  const showReschedule = allowReschedule && isFuture && booking.status === "confirmed";
+  const canReschedule = showReschedule && activePlan;
+  const canCancel = allowCancel && isFuture && (booking.status === "pending" || booking.status === "confirmed");
+  const showActions = showReschedule || canCancel;
   const policyHours = booking.cancellationPolicyHours ?? 24;
   const notice = hourCount(policyHours);
   const previousCycle = !activePlan || (booking.lastRenewedAt && booking.updatedAt < booking.lastRenewedAt);
@@ -102,7 +106,8 @@ export function BookingDetail({
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+      {delivery}
+      <div className={showActions ? "grid gap-6 xl:grid-cols-[1.1fr_0.9fr]" : "space-y-6"}>
         <Card className="rounded-xl border-border">
           <CardHeader>
             <CardTitle>{role === "member" ? "Historial de la reserva" : "Historial y auditoría"}</CardTitle>
@@ -133,8 +138,8 @@ export function BookingDetail({
           </CardContent>
         </Card>
 
-        {(allowReschedule || allowCancel) && <div className="space-y-6">
-          {allowReschedule && <Card className="rounded-xl border-border">
+        {showActions && <div className="space-y-6">
+          {showReschedule && <Card className="rounded-xl border-border">
             <CardHeader>
             <CardTitle>Reprogramar reserva</CardTitle>
           </CardHeader>
@@ -174,7 +179,7 @@ export function BookingDetail({
             </CardContent>
           </Card>}
 
-          {allowCancel && <Card className="rounded-xl border-border">
+          {canCancel && <Card className="rounded-xl border-border">
             <CardHeader>
               <CardTitle>Cancelar reserva</CardTitle>
             </CardHeader>
@@ -189,7 +194,6 @@ export function BookingDetail({
                     id="cancel-reason"
                     name="reason"
                     placeholder="Dejá un motivo para auditoría y seguimiento..."
-                    disabled={!canCancel}
                   />
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -198,7 +202,7 @@ export function BookingDetail({
                     : penaltyCopy}
                 </p>
 
-                <Button type="submit" variant="destructive" disabled={!canCancel}>
+                <Button type="submit" variant="destructive">
                   Cancelar reserva
                 </Button>
               </ActionForm>

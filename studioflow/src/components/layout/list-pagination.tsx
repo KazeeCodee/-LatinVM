@@ -7,12 +7,13 @@ type ListPaginationProps = {
   page: number;
   query: string;
   rows: number;
+  params?: Record<string, string>;
 };
 
-export function ListPagination({ path, page, query, rows }: ListPaginationProps) {
+export function ListPagination({ path, page, query, rows, params: filters }: ListPaginationProps) {
   if (rows <= pageSize && page === 1) return null;
   function href(target: number) {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(filters);
     if (query) params.set("q", query);
     if (target > 1) params.set("page", String(target));
     return params.size ? path + "?" + params.toString() : path;

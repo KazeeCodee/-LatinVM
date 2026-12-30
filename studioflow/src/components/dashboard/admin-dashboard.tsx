@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock3, Users, CircleAlert, CalendarCheck2, Plus } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3, Users, CircleAlert, CalendarCheck2, FolderClock, Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { BookingStatusBadge } from "@/components/ui/status-badge";
@@ -7,15 +7,17 @@ import { formatStudioDate, formatStudioDayMonth, formatStudioTime } from "@/lib/
 import { hasAbility, canManageMembers, canManagePlans, canManageSpaces, canRenewPlans } from "@/lib/permissions/guards";
 import type { AppRole } from "@/modules/auth/types";
 import type { AdminDashboardData } from "@/modules/dashboard/queries";
+import { canManageDeliveries } from "@/modules/deliveries/domain";
 
 type DashboardProps = {
   data: AdminDashboardData;
   role: AppRole;
   permissions?: readonly string[] | null;
   now: Date;
+  recoveryRequests?: number;
 };
 
-export function AdminDashboard({ data, role, permissions, now }: DashboardProps) {
+export function AdminDashboard({ data, role, permissions, now, recoveryRequests = 0 }: DashboardProps) {
   const access = { role, permissions };
   const { metrics, todayAgenda, recentCancellations, spaceUsage } = data;
   const date = formatStudioDate(now, { weekday: "long", day: "numeric", month: "long" });
@@ -73,6 +75,23 @@ export function AdminDashboard({ data, role, permissions, now }: DashboardProps)
           </>
         }
       />
+
+      {canManageDeliveries(role) && recoveryRequests > 0 && (
+        <Link
+          href="/admin/bookings?entregas=requests"
+          className="flex items-center gap-3 rounded-xl border border-amber-300/70 bg-amber-50/70 px-4 py-3 text-sm hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/5 dark:hover:bg-amber-500/10"
+        >
+          <FolderClock aria-hidden className="size-5 shrink-0 text-amber-700 dark:text-amber-400" />
+          <div className="flex grow flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-semibold">Solicitudes de recuperación</span>
+            <span className="tabular-nums text-amber-800 dark:text-amber-300">
+              {recoveryRequests} {recoveryRequests === 1 ? "pendiente" : "pendientes"}
+            </span>
+          </div>
+          <span className="hidden font-medium sm:inline">Revisar</span>
+          <ArrowRight aria-hidden className="size-4 shrink-0" />
+        </Link>
+      )}
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3 xl:grid-cols-5">
         {stats.map(({ label, value, href, icon: Icon }, index) => (

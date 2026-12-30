@@ -10,12 +10,14 @@ import {
   listStaffNotificationRecipients,
 } from "@/modules/notifications/queries";
 import { listRenewalAlerts } from "@/modules/alerts/queries";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { DELIVERY_EXPIRY_EVENT, listDeliveryExpiryReminders } from "./delivery-reminders";
 import {
   buildDailyNotificationPlan,
 } from "@/services/notifications/build-daily-notification-plan";
 import {
   renderBookingTransactionalEmail,
+  renderDeliveryExpiryEmail,
   renderMemberReminderEmail,
   renderRenewalTransactionalEmail,
   renderStaffDigestEmail,
@@ -64,9 +66,8 @@ async function recordNotificationDelivery({
   dedupeKey: string;
   payload: Record<string, unknown>;
 }) {
-  const existing = await hasNotificationDelivery(dedupeKey);
-
-  if (existing) {
+  const expiryReminder = eventType === DELIVERY_EXPIRY_EVENT;
+  if (!expiryReminder && await hasNotificationDelivery(dedupeKey)) {
     return {
       status: "skipped" as const,
       reason: "duplicate",
@@ -74,20 +75,29 @@ async function recordNotificationDelivery({
   }
 
   const db = getDb();
-  const [delivery] = await db
-    .insert(notificationDeliveries)
-    .values({
-      audience,
-      eventType,
-      recipientEmail,
-      recipientName: recipientName ?? null,
-      subject,
-      dedupeKey,
-      payload,
-      status: "pending",
-    })
-    .onConflictDoNothing({ target: notificationDeliveries.dedupeKey })
-    .returning({ id: notificationDeliveries.id });
+  const values = {
+    audience,
+    eventType,
+    recipientEmail,
+    recipientName: recipientName ?? null,
+    subject,
+    dedupeKey,
+    payload,
+    status: "pending" as const,
+  };
+  const insert = db.insert(notificationDeliveries).values(values);
+  // The expiry key spans multiple daily runs. Only retry failed deliveries
+  // or a log-only simulation after a real transport has been configured.
+  const claim = expiryReminder
+    ? insert.onConflictDoUpdate({
+        target: notificationDeliveries.dedupeKey,
+        set: { ...values, errorMessage: null, sentAt: null, scheduledFor: new Date() },
+        setWhere: getEnv().EMAIL_TRANSPORT_MODE === "resend"
+          ? inArray(notificationDeliveries.status, ["failed", "skipped"])
+          : eq(notificationDeliveries.status, "failed"),
+      })
+    : insert.onConflictDoNothing({ target: notificationDeliveries.dedupeKey });
+  const [delivery] = await claim.returning({ id: notificationDeliveries.id });
 
   if (!delivery) return { status: "skipped" as const, reason: "duplicate" };
 
@@ -409,9 +419,13 @@ export async function sendRenewalConfirmationNotification(renewalId: string) {
 }
 
 export async function sendDailyReminderNotifications(now: Date = new Date()) {
-  const [alerts, staffRecipients] = await Promise.all([
+  const [alerts, staffRecipients, deliveries] = await Promise.all([
     listRenewalAlerts(),
     listStaffNotificationRecipients(),
+    listDeliveryExpiryReminders(now).catch(() => {
+      logger.error("delivery_reminder_query_failed");
+      return null;
+    }),
   ]);
   const dateKey = now.toISOString().slice(0, 10);
   const appUrl = getAppUrl();
@@ -491,23 +505,35 @@ export async function sendDailyReminderNotifications(now: Date = new Date()) {
     }),
   );
 
+  const deliveryResults: NotificationDeliveryOutcome[] = deliveries
+    ? await Promise.all(deliveries.map((delivery) => {
+        const email = renderDeliveryExpiryEmail({ ...delivery, appUrl });
+        return attemptEmailDeliverySafely({
+          audience: "member",
+          eventType: DELIVERY_EXPIRY_EVENT,
+          recipientEmail: delivery.memberEmail,
+          recipientName: delivery.memberName,
+          ...email,
+          dedupeKey: delivery.dedupeKey,
+          payload: { bookingId: delivery.bookingId, expiresAt: delivery.expiresAt.toISOString() },
+        });
+      }))
+    : [{ status: "failed", reason: "delivery_reminder_query_failed" }];
+
   const outcomeSummary = summarizeNotificationOutcomes([
     ...staffResults,
     ...memberResults,
+    ...deliveryResults,
   ]);
 
-  logger.info("daily_notifications_completed", {
-    date: dateKey,
+  const result = {
     staffDigestCount: plan.staffDigestDeliveries.length,
     memberReminderCount: plan.memberReminderDeliveries.length,
-    ...outcomeSummary,
-  });
-
-  return {
-    staffDigestCount: plan.staffDigestDeliveries.length,
-    memberReminderCount: plan.memberReminderDeliveries.length,
+    deliveryReminderCount: deliveries?.length ?? 0,
     ...outcomeSummary,
   };
+  logger.info("daily_notifications_completed", { date: dateKey, ...result });
+  return result;
 }
 
 export async function sendSystemTestNotification({
