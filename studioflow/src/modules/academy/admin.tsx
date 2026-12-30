@@ -11,6 +11,7 @@ import {
   Video,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PortalAccessFields } from "@/components/forms/member-form-access";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { formatAmount, plans } from "@/modules/mercadopago/plans";
@@ -248,36 +249,16 @@ function StudentForm({ person, items, selected }: { person?: Student; items: Cou
     >
       <h2 className="font-semibold">Datos de acceso</h2>
       <div className={pair}>
-        <Field name="name" label="Nombre completo" minLength={2} defaultValue={person?.name} />
-        <Field
-          name="phone"
-          label="Teléfono (opcional)"
-          maxLength={40}
-          type="tel"
-          optional
-          defaultValue={person?.phone ?? ""}
-        />
-        <Field
-          name="email"
-          label="Correo electrónico"
-          type="email"
-          maxLength={254}
-          readOnly={!!person}
-          defaultValue={person?.email}
-        />
-        {!person && (
-          <Field
-            name="password"
-            label="Contraseña inicial"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
-            placeholder="Mínimo 8 caracteres"
-          />
-        )}
+        {person ? (
+          <>
+            <Field name="name" label="Nombre completo" minLength={2} defaultValue={person.name} />
+            <Field name="phone" label="Teléfono (opcional)" maxLength={40} type="tel" optional
+              defaultValue={person.phone ?? ""} />
+            <Field name="email" label="Correo electrónico" type="email" readOnly defaultValue={person.email} />
+          </>
+        ) : <PortalAccessFields area="student" />}
         <label className="grid gap-2 text-sm font-medium">
-          Estado de la cuenta
+          Estado del acceso de Estudiante
           <NativeSelect name="status" defaultValue={person?.status ?? "active"}>
             <option value="active">Activa</option>
             <option value="suspended">Suspendida</option>
@@ -301,8 +282,8 @@ function StudentForm({ person, items, selected }: { person?: Student; items: Cou
               </div>
               <p className={small}>{periodLabel(person)}</p>
               <p className={small}>
-                El pago en Mercado Pago determina el plan y su vigencia. Suspender la cuenta bloquea el
-                ingreso y mantiene la suscripción.
+                El pago en Mercado Pago determina el plan y su vigencia. Suspender el acceso de Estudiante
+                mantiene la suscripción y el acceso de Creador, si lo tiene.
               </p>
               <Link
                 href={payments}

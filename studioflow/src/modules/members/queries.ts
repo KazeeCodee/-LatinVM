@@ -3,7 +3,7 @@ import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { bookings, memberPlans, members, plans, profiles, renewals } from "@/lib/db/schema";
+import { bookings, memberPlans, members, plans, renewals } from "@/lib/db/schema";
 
 export async function listMembers(query = "", page = 1) {
   const db = getDb();
@@ -50,7 +50,6 @@ export async function getMemberDetail(memberId: string) {
       phone: members.phone,
       status: members.status,
       notes: members.notes,
-      profileStatus: profiles.status,
       bookingCount: db.$count(bookings, eq(bookings.memberId, memberId)),
       planCount: db.$count(memberPlans, eq(memberPlans.memberId, memberId)),
       renewalCount: db.$count(renewals, eq(renewals.memberId, memberId)),
@@ -58,7 +57,6 @@ export async function getMemberDetail(memberId: string) {
       updatedAt: members.updatedAt,
     })
     .from(members)
-    .leftJoin(profiles, eq(profiles.id, members.profileId))
     .where(eq(members.id, memberId))
     .limit(1);
 
@@ -110,7 +108,7 @@ export async function getMemberDetail(memberId: string) {
     fullName: member.fullName,
     email: member.email,
     phone: member.phone,
-    status: member.profileStatus ?? member.status,
+    status: member.status,
     notes: member.notes,
     createdAt: member.createdAt,
     updatedAt: member.updatedAt,

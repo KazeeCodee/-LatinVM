@@ -318,14 +318,20 @@ export async function AdminSubscriptions({ query }: { query: string }) {
           </dl>
           <div className={list}>
             {items.map((item) => (
-              <Link
+              <div
                 key={item.id}
-                href={base + "/estudiantes/" + item.studentId}
-                className="grid gap-3 px-4 py-4 text-sm hover:bg-accent/60 sm:grid-cols-2 sm:px-5 xl:grid-cols-[1.5fr_1fr_1fr_1fr_auto] xl:items-center"
+                className="relative grid gap-3 px-4 py-4 text-sm hover:bg-accent/60 sm:grid-cols-2 sm:px-5 xl:grid-cols-[1.5fr_1fr_1fr_1fr_auto] xl:items-center"
               >
                 <div className="min-w-0 [overflow-wrap:anywhere]">
-                  <p className="font-semibold">{item.name}</p>
+                  {item.studentId ? (
+                    <Link className="font-semibold after:absolute after:inset-0" href={base + "/estudiantes/" + item.studentId}>{item.name}</Link>
+                  ) : <p className="font-semibold">{item.name}</p>}
                   <p className={small}>{item.email}</p>
+                  {item.welcomePending && item.paidUntil && new Date(item.paidUntil).getTime() > now && (
+                    <p className="font-medium text-amber-700 dark:text-amber-300">
+                      {item.studentId ? "Correo de acceso pendiente" : "Alta pendiente"}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <p className="font-medium">
@@ -347,9 +353,9 @@ export async function AdminSubscriptions({ query }: { query: string }) {
                 </div>
                 <div className="flex items-center gap-2">
                   <Tag active={item.status === "authorized"}>{statusLabels[item.status]}</Tag>
-                  <ChevronRight size={17} className="shrink-0 text-muted-foreground" />
+                  {item.studentId && <ChevronRight size={17} className="shrink-0 text-muted-foreground" />}
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </>

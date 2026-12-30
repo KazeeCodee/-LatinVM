@@ -8,6 +8,7 @@ import type { AppRole } from "@/modules/auth/types";
 
 type TopbarProps = {
   role: AppRole;
+  dualAccess?: boolean;
   permissions?: readonly string[] | null;
   user: {
     name: string;
@@ -46,13 +47,14 @@ function getUserInitials(name: string) {
 
 export function Topbar({
   role,
+  dualAccess,
   permissions,
   user,
   logoutFormAction = logoutAction,
 }: TopbarProps) {
   return (
     <header className="z-10 flex h-14 shrink-0 items-center justify-between gap-1 border-b bg-card px-2 sm:h-16 sm:gap-4 sm:px-6 xl:px-8">
-      <MobileNav role={role} permissions={permissions} />
+      <MobileNav role={role} dualAccess={dualAccess} permissions={permissions} />
       {role === "student" ? (
         <span className="text-sm font-semibold text-muted-foreground">Aula virtual</span>
       ) : <BookingSearch role={role} />}
@@ -75,7 +77,7 @@ export function Topbar({
               {user.name}
             </p>
             <p className="mt-0.5 text-xs leading-tight text-muted-foreground">
-              {getRoleLabel(role)}
+              {dualAccess ? "Creador y estudiante" : getRoleLabel(role)}
             </p>
           </div>
         </div>

@@ -6,7 +6,9 @@ const manualPeriod = (instant: SQL) =>
   sql`(${instant} at time zone 'America/Argentina/Buenos_Aires')::date
     between s.starts_on and coalesce(s.ends_on,'infinity'::date)`;
 
-export const activePlan = sql`p.status='active' and (
+export const activeStudent = sql`p.role in ('student','member') and p.status='active' and s.status='active'`;
+
+export const activePlan = sql`${activeStudent} and (
   (s.billing_mode='manual' and ${manualPeriod(sql`now()`)}) or
   (s.billing_mode='subscription' and s.paid_tier in ('base','full') and s.paid_until>now()) is true
 )`;
@@ -18,7 +20,7 @@ export const canJoin = sql`(${activePlan}) and (
 
 export const inCatalog = (studentId: string) => sql`c.published and exists (
   select 1 from private.students s join public.profiles p on p.id=s.id
-  where s.id=${studentId} and p.role='student' and ${activePlan}
+  where s.id=${studentId} and ${activePlan}
     and (s.billing_mode='subscription' or s.all_courses or exists (
       select 1 from private.enrollments e where e.student_id=s.id and e.course_id=c.id
     ))

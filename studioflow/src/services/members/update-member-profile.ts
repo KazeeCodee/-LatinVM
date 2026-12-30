@@ -3,6 +3,7 @@ import { FormFeedbackError } from "@/lib/form-action-state";
 import { getDb } from "@/lib/db";
 import { auditLogs, members, profiles } from "@/lib/db/schema";
 import type { AuthenticatedProfile } from "@/modules/auth/types";
+import { creatorOwnsLogin } from "./portal-account";
 
 export async function updateMemberProfile(
   {
@@ -51,7 +52,7 @@ export async function updateMemberProfile(
       })
       .where(eq(members.id, memberRecord.id));
 
-    if (memberRecord.profileId) {
+    if (memberRecord.profileId && await creatorOwnsLogin(tx, memberRecord.profileId)) {
       await tx
         .update(profiles)
         .set({

@@ -10,6 +10,13 @@ describe("buildContentSecurityPolicy", () => {
     supabaseUrl: "https://studioflow.supabase.co",
   };
 
+  it("permite el salto de formularios a Mercado Pago solo en páginas de pago", () => {
+    const base = { ...input, isDevelopment: false };
+    expect(buildContentSecurityPolicy(base)).not.toContain("mercadopago.com.ar");
+    expect(buildContentSecurityPolicy({ ...base, planCheckout: true }))
+      .toContain("form-action 'self' https://www.mercadopago.com.ar;");
+  });
+
   it("genera una politica estricta para produccion", () => {
     const policy = buildContentSecurityPolicy({
       ...input,

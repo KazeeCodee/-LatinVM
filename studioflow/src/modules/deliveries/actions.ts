@@ -7,7 +7,7 @@ import { requireAuthenticatedContext } from "@/modules/auth/queries";
 import { changeDelivery } from "./manage";
 
 export async function saveDelivery(form: FormData) {
-  const { profile } = await requireAuthenticatedContext();
+  const { profile } = await requireAuthenticatedContext("member");
   let saved;
   try {
     saved = await changeDelivery(form, profile);

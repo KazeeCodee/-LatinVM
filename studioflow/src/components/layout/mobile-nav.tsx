@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { Dialog } from "radix-ui";
 import { Menu, X } from "lucide-react";
-import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { SidebarNav, type NavAccess } from "@/components/layout/sidebar-nav";
 import { Button } from "@/components/ui/button";
-import type { AppRole } from "@/modules/auth/types";
 
-export function MobileNav({ role, permissions }: { role: AppRole; permissions?: readonly string[] | null }) {
+export function MobileNav(access: NavAccess) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -30,7 +29,7 @@ export function MobileNav({ role, permissions }: { role: AppRole; permissions?: 
             </Dialog.Close>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4">
-            <SidebarNav role={role} permissions={permissions} onNavigate={() => setOpen(false)} />
+            <SidebarNav {...access} onNavigate={() => setOpen(false)} />
           </div>
         </Dialog.Content>
       </Dialog.Portal>

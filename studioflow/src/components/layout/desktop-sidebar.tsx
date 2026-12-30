@@ -3,12 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { SidebarNav, type NavAccess } from "@/components/layout/sidebar-nav";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { AppRole } from "@/modules/auth/types";
 
-export function DesktopSidebar({ role, permissions }: { role: AppRole; permissions?: readonly string[] | null }) {
+export function DesktopSidebar(access: NavAccess) {
   const [compact, setCompact] = useState(false);
   const Toggle = compact ? PanelLeftOpen : PanelLeftClose;
   const label = compact ? "Expandir menú" : "Contraer menú";
@@ -40,7 +39,7 @@ export function DesktopSidebar({ role, permissions }: { role: AppRole; permissio
         </Button>
       </div>
       <div id="menu-escritorio" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
-        <SidebarNav role={role} permissions={permissions} compact={compact} />
+        <SidebarNav {...access} compact={compact} />
       </div>
       <a
         href="https://kazecode.com.ar"

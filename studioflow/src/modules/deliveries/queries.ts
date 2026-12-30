@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, lte, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, lte, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { bookings, members, profiles, spaces } from "@/lib/db/schema";
 import type { AuthenticatedProfile } from "@/modules/auth/types";
@@ -11,7 +11,7 @@ function ownedBy(profileId: string) {
     eq(members.profileId, profileId),
     eq(members.status, "active"),
     eq(profiles.status, "active"),
-    eq(profiles.role, "member"),
+    inArray(profiles.role, ["member", "student"]),
   );
 }
 

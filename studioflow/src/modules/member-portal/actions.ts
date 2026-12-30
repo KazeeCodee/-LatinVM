@@ -1,7 +1,7 @@
 "use server";
 
 import { toFormActionError } from "@/lib/form-action-state";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
@@ -49,7 +49,8 @@ export async function updateMemberProfileAction(formData: FormData) {
         phone: input.phone,
         updatedAt: new Date(),
       })
-      .where(eq(profiles.id, profile.id));
+      .where(and(eq(profiles.id, profile.id),
+        sql`not exists (select 1 from private.students where id=${profile.id})`));
 
     if (memberRecord) {
       await tx

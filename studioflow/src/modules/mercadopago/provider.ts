@@ -9,7 +9,8 @@ const agreement = z.object({
   id: providerId,
   external_reference: z.string(),
   collector_id: providerId,
-  status: z.enum(["pending", "authorized", "paused", "cancelled"]),
+  status: z.enum(["pending", "authorized", "paused", "cancelled", "canceled"])
+    .transform((value) => value === "canceled" ? "cancelled" as const : value),
   next_payment_date: timestamp.nullish(),
   last_modified: timestamp,
   init_point: z.string().nullish(),
@@ -77,7 +78,7 @@ export async function sellerId() {
   return me.id;
 }
 
-export async function createAgreement(id: string, email: string, tier: Tier) {
+export async function createAgreement(id: string, email: string, tier: Tier, signup = false) {
   const plan = plans[tier];
   return agreement.parse(
     await request(
@@ -92,7 +93,9 @@ export async function createAgreement(id: string, email: string, tier: Tier) {
           transaction_amount: plan.amount,
           currency_id: "ARS",
         },
-        back_url: "https://latinvm-gestion.vercel.app/estudiante/plan?notice=return",
+        back_url: signup
+          ? new URL("/planes/resultado", process.env.APP_URL).href
+          : "https://latinvm-gestion.vercel.app/estudiante/plan?notice=return",
         status: "pending",
       },
       id,

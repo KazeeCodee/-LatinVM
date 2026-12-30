@@ -174,6 +174,14 @@ describe("Mi plan", () => {
 });
 
 describe("Suscripciones de estudiantes", () => {
+  it("muestra pagos en espera de alta sin enlazar a un perfil inexistente", async () => {
+    vi.mocked(adminBilling).mockResolvedValueOnce([
+      { ...subscription, studentId: null, name: "Inscripción web", welcomePending: true, paidUntil: future },
+    ]);
+    render(await AdminSubscriptions({ query: "" }));
+    expect(screen.getByText("Alta pendiente")).toBeVisible();
+    expect(screen.queryByRole("link", {name: "Inscripción web"})).toBeNull();
+  });
   it("consulta por el término indicado y distingue la autorización del período pago", async () => {
     vi.mocked(adminBilling).mockResolvedValueOnce([
       { ...subscription, lastPaymentStatus: "rejected" },

@@ -38,12 +38,25 @@ beforeEach(() => {
 describe("Control de acceso del aula", () => {
   it("comprueba la suscripción vigente en cada consulta y cubre el inicio del encuentro", () => {
     const course = query(canStudy(actor.id)).sql;
+    expect(course).toContain("p.role in ('student','member') and p.status='active' and s.status='active'");
     expect(course).toContain("s.paid_tier in ('base','full')");
     expect(course).toContain("s.paid_until>now()");
     expect(course).toContain("private.course_subscriptions");
     const activity = query(canJoin).sql;
     expect(activity).toContain("s.billing_mode='manual' and i.kind='internship'");
     expect(activity).toContain("s.paid_tier='full' and i.starts_at<s.paid_until");
+  });
+
+  it("impide que el titular de cuenta doble actúe como docente o administrador", async () => {
+    await expect(manage("course", form({ title: "Edición" }), { ...actor, dualAccess: true }))
+      .rejects.toThrow("No tenés acceso para administrar el aula.");
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("revalida que el acceso de estudiante siga activo antes de modificar los datos del perfil", async () => {
+    await expect(participate("profile", form({ name: "Eva", phone: "" }), actor)).rejects.toThrow("cuenta");
+    expect(query(execute.mock.calls[0][0]).sql).toContain("s.status='active' for update of p,s");
+    expect(execute).toHaveBeenCalledOnce();
   });
 
   it("rechaza una postulación fuera de plan aunque el formulario incluya un nivel de pago", async () => {
@@ -84,9 +97,10 @@ describe("Control de acceso del aula", () => {
       course: key,
     });
     await expect(manage("student", input, admin)).resolves.toBe("/admin/formacion/estudiantes/" + key);
-    const created = query(execute.mock.calls[2][0]);
+    const created = execute.mock.calls.map(([statement]) => query(statement))
+      .find(({ sql }) => sql.includes("insert into private.students"))!;
     expect(created.sql).not.toContain("paid_");
-    expect(created.params).toEqual([key, "Suscripción", expect.any(String), null, true, "subscription"]);
+    expect(created.params).toEqual([key, "Suscripción", expect.any(String), null, true, "subscription", "active"]);
     expect(execute.mock.calls.some(([statement]) => query(statement).sql.includes("enrollments"))).toBe(
       false,
     );

@@ -1,10 +1,45 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 
 const navigation = vi.hoisted(() => ({ path: "" }));
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.path }));
 
 describe("SidebarNav", () => {
+  it.each([
+    ["member", "/member/bookings/new", "Reservar"],
+    ["student", "/estudiante/cursos/primero", "Mis cursos"],
+    ["member", "/member", "Inicio"],
+    ["student", "/estudiante", "Inicio"],
+  ] as const)("muestra un solo menú de acceso doble en %s %s", (role, path, label) => {
+    navigation.path = path;
+    const links = (container: HTMLElement) => within(container).getAllByRole("link")
+      .map((item) => [item.textContent, item.getAttribute("href"), item.querySelector("svg")?.getAttribute("class")]);
+    const { rerender } = render(<SidebarNav role="member" />);
+    const creatorLinks = links(screen.getByRole("navigation"));
+    rerender(<SidebarNav role="student" />);
+    const studentLinks = links(screen.getByRole("navigation"));
+    rerender(<SidebarNav role={role} dualAccess />);
+    const nav = within(screen.getByRole("navigation", { name: "Principal" }));
+    expect(links(nav.getByRole("group", { name: "Creador" }))).toEqual(creatorLinks);
+    expect(links(nav.getByRole("group", { name: "Estudiante" }))).toEqual(studentLinks);
+    expect(links(screen.getByRole("navigation"))).toEqual([...creatorLinks, ...studentLinks]);
+    expect(nav.getByRole("link", { current: "page" })).toHaveAccessibleName(label);
+    if (label === "Inicio") expect(nav.getByRole("link", { current: "page" })).toHaveAttribute("href", path);
+  });
+
+  it("no mezcla cuentas sencillas ni incluye usuarios internos en el panel compartido", () => {
+    navigation.path = "/estudiante";
+    const { rerender } = render(<SidebarNav role="student" />);
+    expect(screen.getByRole("link", { name: "Inicio" })).toHaveAttribute("href", "/estudiante");
+    expect(screen.queryByRole("link", { name: "Reservar" })).toBeNull();
+    rerender(<SidebarNav role="member" />);
+    expect(screen.getByRole("link", { name: "Inicio" })).toHaveAttribute("href", "/member");
+    expect(screen.queryByRole("link", { name: "Mis cursos" })).toBeNull();
+    rerender(<SidebarNav role="super_admin" dualAccess />);
+    expect(screen.getByRole("link", { name: "Personal" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Mis cursos" })).toBeNull();
+  });
+
   it.each([
     ["/member/bookings/new", "Reservar"],
     ["/member/bookings", "Mis reservas"],

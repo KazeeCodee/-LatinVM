@@ -27,7 +27,7 @@ export default async function StudentPage({
   )
     notFound();
   return (
-    <AppShell role="student" user={{ name: person.name, email: person.email }}>
+    <AppShell role="student" dualAccess={profile.dualAccess} user={{ name: person.name, email: person.email }}>
       <div className="space-y-5 [overflow-wrap:anywhere]">
         <Notice ok={typeof ok === "string" ? ok : undefined} />
         {area === "perfil" ? (

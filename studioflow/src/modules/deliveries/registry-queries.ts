@@ -14,7 +14,7 @@ const filters = {
     started,
     isNull(deliveries.bookingId),
     eq(members.status, "active"),
-    eq(profiles.role, "member"),
+    inArray(profiles.role, ["member", "student"]),
     eq(profiles.status, "active"),
     sql`lower(trim(${profiles.email})) = lower(trim(${members.email}))`,
   ),

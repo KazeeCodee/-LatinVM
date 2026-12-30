@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db";
 import type { AuthenticatedProfile } from "@/modules/auth/types";
 import { activities, check, mark, portal, type ActivityKind, type Question } from "./domain";
 import { audit, type Transaction } from "./transactions";
-import { activePlan, canJoin, canStudy, inCatalog } from "./access";
+import { activePlan, activeStudent, canJoin, canStudy, inCatalog } from "./access";
 
 async function reserve(tx: Transaction, student: string, key: string, cancel: boolean) {
   // Order student and vacancy locks consistently. Check counts after waiting for the lock.
@@ -53,7 +53,7 @@ export async function participate(action: string, form: FormData, actor: Authent
     const [person] = await tx.execute<{ valid: boolean }>(sql`select
       (${activePlan}) as valid
       from private.students s join public.profiles p on s.id=p.id
-      where s.id=${student} and p.role='student' and p.status='active' for update of p,s`);
+      where s.id=${student} and ${activeStudent} for update of p,s`);
     check(person, "Tu cuenta no está disponible.");
     if (action === "profile") {
       const phone = z.string().trim().max(40).parse(form.get("phone"));

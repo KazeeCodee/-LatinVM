@@ -41,6 +41,7 @@ type ForgotPasswordPageProps = {
     status?: string;
     error?: string;
     email?: string;
+    expired?: string;
   }>;
 };
 
@@ -56,6 +57,7 @@ export default async function ForgotPasswordPage({ searchParams }: ForgotPasswor
           <CardHeader className="space-y-3">
             <h1 className="text-2xl font-bold tracking-tight">Recuperar contraseña</h1>
             <p className="text-sm leading-6 text-muted-foreground">
+              {params.expired === "1" && "Tu contraseña provisoria venció. "}
               Ingresá tu email y te vamos a enviar un enlace para definir una nueva contraseña.
             </p>
           </CardHeader>

@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { canManageAcademy, getDefaultRouteForRole } from "@/lib/permissions/guards";
 import { requireAuthenticatedContext } from "@/modules/auth/queries";
-import { activePlan, canJoin, canStudy, inCatalog, subscribed } from "./access";
+import { activePlan, activeStudent, canJoin, canStudy, inCatalog, subscribed } from "./access";
 import {
   today,
   type ActivityKind,
@@ -17,7 +17,7 @@ import {
 } from "./domain";
 
 export async function academyUser(admin: boolean) {
-  const { profile } = await requireAuthenticatedContext();
+  const { profile } = await requireAuthenticatedContext(admin ? undefined : "student");
   if (admin ? !canManageAcademy(profile.role) : profile.role !== "student") {
     redirect(getDefaultRouteForRole(profile.role, profile.permissions));
   }
@@ -26,14 +26,15 @@ export async function academyUser(admin: boolean) {
 
 const localTime = (field: SQL) =>
   sql`to_char(${field} at time zone 'America/Argentina/Buenos_Aires','YYYY-MM-DD"T"HH24:MI')`;
-const studentCols = sql`p.id,p.full_name as name,p.email,p.phone,p.status,s.plan,
+const studentCols = sql`p.id,p.full_name as name,p.email,p.phone,
+  case when p.status='active' then s.status else p.status end as status,s.plan,
   to_char(s.starts_on,'YYYY-MM-DD') as start,to_char(s.ends_on,'YYYY-MM-DD') as end,s.all_courses,
   s.billing_mode,s.paid_tier,to_char(s.paid_until at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as paid_until,
   (${activePlan}) as active`;
 
 export async function students(id?: string) {
   return getDb().execute<Student>(sql`select ${studentCols} from private.students s
-    join public.profiles p on p.id=s.id where p.role='student'
+    join public.profiles p on p.id=s.id where p.role in ('student','member')
     ${id ? sql`and s.id=${id}` : sql``} order by lower(p.full_name)`);
 }
 export async function student(id: string) {
@@ -102,7 +103,7 @@ export function internships(person?: Student, kind?: ActivityKind) {
     ${
       person
         ? sql`join private.students s on s.id=${person.id}
-      join public.profiles p on p.id=s.id and p.role='student' and p.status='active'
+      join public.profiles p on p.id=s.id and ${activeStudent}
       left join private.placements r on r.student_id=s.id and r.internship_id=i.id`
         : sql``
     }

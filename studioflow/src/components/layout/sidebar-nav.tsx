@@ -121,6 +121,11 @@ const memberGroups: NavGroup[] = [
   },
 ];
 
+const combinedGroups: NavGroup[] = [
+  { ...memberGroups[0], label: "Creador" },
+  { ...studentGroups[0], label: "Estudiante" },
+];
+
 function filterAdminItems(groups: NavGroup[], access: StaffAccess): NavGroup[] {
   const { role } = access;
   return groups
@@ -149,10 +154,14 @@ function isActive(pathname: string, href: string, exact?: boolean): boolean {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-type SidebarNavProps = {
-  onNavigate?: () => void;
+export type NavAccess = {
   role: AppRole;
+  dualAccess?: boolean;
   permissions?: readonly string[] | null;
+};
+
+type SidebarNavProps = NavAccess & {
+  onNavigate?: () => void;
   compact?: boolean;
 };
 
@@ -166,9 +175,10 @@ function NavIcon({ item }: { item: NavItem }) {
   );
 }
 
-export function SidebarNav({ role, permissions, onNavigate, compact }: SidebarNavProps) {
+export function SidebarNav({ role, dualAccess, permissions, onNavigate, compact }: SidebarNavProps) {
   const pathname = usePathname() ?? "";
-  const groups = role === "student" ? studentGroups
+  const groups = dualAccess && (role === "student" || role === "member") ? combinedGroups
+    : role === "student" ? studentGroups
     : role === "member" ? memberGroups : filterAdminItems(adminGroups, { role, permissions });
   const activeItem = groups
     .flatMap((group) => group.items)
@@ -178,7 +188,7 @@ export function SidebarNav({ role, permissions, onNavigate, compact }: SidebarNa
   return (
     <nav aria-label="Principal" className={compact ? "space-y-2" : "space-y-4"}>
       {groups.map((group) => (
-        <div key={group.label ?? "main"} className="space-y-0.5">
+        <div key={group.label ?? "main"} className="space-y-0.5" role={group.label ? "group" : undefined} aria-label={group.label}>
           {group.label && !compact && (
             <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground" aria-hidden="true">
               {group.label}
@@ -193,7 +203,7 @@ export function SidebarNav({ role, permissions, onNavigate, compact }: SidebarNa
                 key={item.href}
                 href={item.href}
                 {...(NavLink === Link ? { onNavigate, prefetch: false } : {})}
-                title={compact ? item.label : undefined}
+                title={compact ? groups === combinedGroups ? group.label + " · " + item.label : item.label : undefined}
                 className={cn(
                   "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors lg:min-h-10",
                   compact && "justify-center",

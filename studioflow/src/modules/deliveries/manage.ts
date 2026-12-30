@@ -86,8 +86,10 @@ async function applyChange(form: FormData, actor: AuthenticatedProfile) {
       select b.status,b.starts_at,now() as at,p.full_name as actor_name from public.bookings b
       join public.members m on m.id=b.member_id
       join public.profiles p on p.id=${actor.id}
-      where b.id=${bookingId} and p.role=${actor.role} and p.status='active'
-        ${member ? sql`and m.profile_id=p.id and m.status='active'` : sql``}
+      where b.id=${bookingId} and p.status='active'
+        ${member
+          ? sql`and p.role in ('member','student') and m.profile_id=p.id and m.status='active'`
+          : sql`and p.role=${actor.role}`}
       for update of b for share of m,p`);
     check(booking, denied);
     const now = new Date(booking.at);
@@ -101,7 +103,7 @@ async function applyChange(form: FormData, actor: AuthenticatedProfile) {
         select p.id, p.email from public.bookings b
         join public.members m on m.id=b.member_id
         join public.profiles p on p.id=m.profile_id
-        where b.id=${bookingId} and m.status='active' and p.status='active' and p.role='member'
+        where b.id=${bookingId} and m.status='active' and p.status='active' and p.role in ('member','student')
           and lower(trim(p.email))=lower(trim(m.email))
         for share of p`);
       check(

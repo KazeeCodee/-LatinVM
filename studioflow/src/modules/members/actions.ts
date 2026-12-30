@@ -27,6 +27,7 @@ import { adjustMemberQuota } from "@/services/members/adjust-member-quota";
 import { changeMemberPlan } from "@/services/members/change-member-plan";
 import { createMemberWithPlan } from "@/services/members/create-member-with-plan";
 import { updateMemberProfile } from "@/services/members/update-member-profile";
+import { creatorOwnsLogin } from "@/services/members/portal-account";
 
 function revalidateMemberPaths(memberId?: string) {
   revalidatePath("/admin/members");
@@ -56,7 +57,7 @@ export async function createMemberAction(
       fullName: formData.get("fullName"),
       email: formData.get("email"),
       phone: formData.get("phone"),
-      password: formData.get("password"),
+      password: formData.get("password") ?? undefined,
       status: formData.get("status"),
       planId: formData.get("planId"),
       notes: formData.get("notes"),
@@ -134,7 +135,7 @@ export async function updateMemberStatusAction(formData: FormData) {
         })
         .where(eq(members.id, memberRecord.id));
 
-      if (memberRecord.profileId) {
+      if (memberRecord.profileId && await creatorOwnsLogin(tx, memberRecord.profileId)) {
         await tx
           .update(profiles)
           .set({
@@ -210,7 +211,8 @@ export async function deleteMemberAction(formData: FormData) {
       throw new FormFeedbackError("No se puede eliminar el miembro mientras conserve historial operativo.");
     }
 
-    await db.transaction(async (tx) => {
+    const removeLogin = await db.transaction(async (tx) => {
+      const exclusive = memberRecord.profileId && await creatorOwnsLogin(tx, memberRecord.profileId);
       await tx.insert(auditLogs).values({
         actorId: profile.id,
         actorRole: profile.role,
@@ -224,12 +226,13 @@ export async function deleteMemberAction(formData: FormData) {
 
       await tx.delete(members).where(eq(members.id, memberId));
 
-      if (memberRecord.profileId) {
+      if (memberRecord.profileId && exclusive) {
         await tx.delete(profiles).where(eq(profiles.id, memberRecord.profileId));
       }
+      return exclusive;
     });
 
-    if (memberRecord.profileId) {
+    if (memberRecord.profileId && removeLogin) {
       const adminClient = createSupabaseAdminClient();
       const result = await adminClient.auth.admin.deleteUser(memberRecord.profileId);
 

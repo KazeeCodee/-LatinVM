@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     const context = await getCurrentAuthContext();
     if (!context) return respond(401, "Volvé a iniciar sesión.");
     const { profile } = context;
-    if (profile.status !== "active" || !canManageWebsite(profile.role)) {
+    if (profile.status !== "active" || profile.mustChangePassword || !canManageWebsite(profile.role)) {
       return respond(403, "Solo superadministración puede editar la página.");
     }
     const action = new URL(request.url).searchParams.get("action");

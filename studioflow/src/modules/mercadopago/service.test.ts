@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { checkout, manageSubscription, processEvent } from "./service";
+import { checkout, publicCheckout, manageSubscription, processEvent } from "./service";
 import * as store from "./store";
 import { checkoutUrl } from "./provider";
 
 vi.mock("./store", () => ({
   reserve: vi.fn(),
+  reservePublic: vi.fn(),
   ownedContract: vi.fn(),
   saveAgreement: vi.fn(),
   linkedContract: vi.fn(),
@@ -13,7 +14,7 @@ vi.mock("./store", () => ({
   creationFailure: vi.fn(),
 }));
 
-const row: store.Contract = {
+const row: store.Contract & { student_id: string } = {
   id: "0e339825-b84a-4ad1-8c0f-79d3e2adfacc",
   student_id: "student",
   tier: "base",
@@ -87,6 +88,31 @@ afterEach(() => {
 });
 
 describe("monthly billing", () => {
+  it("never opens enrollment if email delivery is off", async () => {
+    vi.stubEnv("EMAIL_TRANSPORT_MODE", "log");
+    expect(await publicCheckout("ana@example.invalid", "full")).toEqual({ notice: "unavailable" });
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(store.reservePublic).not.toHaveBeenCalled();
+  });
+
+  it.each([["base", 9900], ["full", 49900]] as const)("offers the public %s price before creating a student", async (tier, amount) => {
+    vi.stubEnv("EMAIL_TRANSPORT_MODE", "resend");
+    vi.stubEnv("RESEND_API_KEY", "stub");
+    vi.stubEnv("EMAIL_FROM", "test@example.invalid");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test");
+    vi.stubEnv("APP_URL", "https://example.invalid");
+    const email = "ana@example.invalid";
+    vi.mocked(store.reservePublic).mockResolvedValue({
+      row: { ...row, email, signup_email: email, student_id: null, tier, amount }, created: true,
+    });
+    expect(await publicCheckout(email, tier)).toEqual({url: link, reference: row.id});
+    expect(JSON.parse(mockFetch.mock.calls[1][1].body)).toMatchObject({
+      status: "pending", payer_email: email, external_reference: row.id,
+      back_url: "https://example.invalid/planes/resultado",
+      auto_recurring: { currency_id: "ARS", transaction_amount: amount },
+    });
+    expect(store.recordCharge).not.toHaveBeenCalled();
+  });
   it.each([
     ["base", 9900],
     ["full", 49900],

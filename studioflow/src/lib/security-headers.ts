@@ -4,6 +4,7 @@ type ContentSecurityPolicyInput = {
   supabaseUrl: string;
   websiteEditor?: boolean;
   spaceGallery?: boolean;
+  planCheckout?: boolean;
 };
 
 type ApplySecurityHeadersInput = {
@@ -24,6 +25,7 @@ export function buildContentSecurityPolicy({
   supabaseUrl,
   websiteEditor,
   spaceGallery,
+  planCheckout,
 }: ContentSecurityPolicyInput) {
   const supabaseOrigin = new URL(supabaseUrl).origin;
   const supabaseWebSocketOrigin = supabaseOrigin.replace(/^http/, "ws");
@@ -39,7 +41,7 @@ export function buildContentSecurityPolicy({
     "frame-src https://www.youtube.com",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    "form-action 'self'" + (planCheckout ? " https://www.mercadopago.com.ar" : ""),
     "frame-ancestors 'none'",
   ];
 

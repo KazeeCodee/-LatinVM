@@ -7,11 +7,13 @@ import type { AppRole } from "@/modules/auth/types";
 type AppShellProps = {
   children: ReactNode;
   role: AppRole;
+  dualAccess?: boolean;
   permissions?: readonly string[] | null;
   user: { name: string; email: string };
 };
 
-export function AppShell({ children, role, permissions, user }: AppShellProps) {
+export function AppShell({ children, role, dualAccess, permissions, user }: AppShellProps) {
+  const combined = dualAccess && (role === "member" || role === "student");
   return (
     <div className="flex h-dvh min-h-0 overflow-hidden bg-background">
       <a
@@ -20,9 +22,9 @@ export function AppShell({ children, role, permissions, user }: AppShellProps) {
       >
         Saltar al contenido
       </a>
-      <DesktopSidebar role={role} permissions={permissions} />
+      <DesktopSidebar role={role} dualAccess={combined} permissions={permissions} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <Topbar role={role} permissions={permissions} user={user} />
+        <Topbar role={role} dualAccess={combined} permissions={permissions} user={user} />
         <Workspace>{children}</Workspace>
       </div>
     </div>

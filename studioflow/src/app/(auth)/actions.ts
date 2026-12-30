@@ -1,9 +1,10 @@
 "use server";
 
 import { headers } from "next/headers";
+import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
-import { auditLogs } from "@/lib/db/schema";
+import { auditLogs, profiles } from "@/lib/db/schema";
 import { getEnv } from "@/lib/env";
 import { getDefaultRouteForRole } from "@/lib/permissions/guards";
 import {
@@ -134,9 +135,14 @@ export async function loginAction(formData: FormData) {
     redirect(buildLoginErrorRedirect(nextPath, "account_inactive"));
   }
 
-  if (nextPath) {
-    redirect(nextPath);
+  if (profile.mustChangePassword) {
+    if (!profile.passwordExpiresAt || profile.passwordExpiresAt.getTime() <= Date.now()) {
+      await supabase.auth.signOut({ scope: "local" });
+      redirect("/forgot-password?expired=1");
+    }
+    redirect("/reset-password?first=1");
   }
+  if (nextPath) redirect(nextPath);
 
   redirect(getDefaultRouteForRole(profile.role, profile.permissions));
 }
@@ -197,6 +203,21 @@ export async function resetPasswordAction(formData: FormData) {
     redirect("/reset-password?error=session_missing");
   }
 
+  const profile = await getProfileByUserId(user.id);
+  if (profile?.mustChangePassword && (!profile.passwordExpiresAt || profile.passwordExpiresAt.getTime() <= Date.now())) {
+    // An old browser tab can't extend the life of an expired temporary password.
+    const { data } = await supabase.auth.getClaims();
+    const recovered = data?.claims.sub === user.id &&
+      data.claims.amr?.some((entry) => {
+        const method = typeof entry === "string" ? entry : entry.method;
+        return method === "recovery" || method === "otp";
+      });
+    if (!recovered) {
+      await supabase.auth.signOut({ scope: "local" });
+      redirect("/forgot-password?expired=1");
+    }
+  }
+
   const { error } = await supabase.auth.updateUser({
     password: input.password,
   });
@@ -205,20 +226,27 @@ export async function resetPasswordAction(formData: FormData) {
     redirect("/reset-password?error=update_failed");
   }
 
-  const profile = await getProfileByUserId(user.id);
-
   if (profile) {
     const db = getDb();
+    if (profile.mustChangePassword) {
+      await db.update(profiles).set({
+        mustChangePassword: false, passwordExpiresAt: null, updatedAt: new Date(),
+      }).where(eq(profiles.id, profile.id));
+    }
     await db.insert(auditLogs).values({
       actorId: profile.id,
       actorRole: profile.role,
-      action: "auth.password_recovered",
+      action: profile.mustChangePassword ? "auth.first_password_changed" : "auth.password_recovered",
       entityType: "profile",
       entityId: profile.id,
       metadata: {},
     });
   }
 
+  if (profile?.mustChangePassword && profile.status === "active") {
+    await supabase.auth.signOut({ scope: "others" });
+    redirect(getDefaultRouteForRole(profile.role, profile.permissions));
+  }
   await supabase.auth.signOut({ scope: "global" });
   redirect(buildLoginStatusRedirect("password_reset"));
 }

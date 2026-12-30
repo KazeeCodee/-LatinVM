@@ -33,6 +33,11 @@ describe("web de LatinVM", () => {
     expect(mocks.publish).not.toHaveBeenCalled();
     expect(mocks.upload).not.toHaveBeenCalled();
   });
+  it("rechaza publicar con una contraseña que aún requiere reemplazo", async () => {
+    mocks.context.mockResolvedValue({ profile: { role: "super_admin", status: "active", mustChangePassword: true } });
+    expect((await POST(request())).status).toBe(403);
+    expect(mocks.publish).not.toHaveBeenCalled();
+  });
   it("rechaza peticiones sin sesión o de otro origen", async () => {
     mocks.context.mockResolvedValue(null);
     expect((await POST(request())).status).toBe(401);

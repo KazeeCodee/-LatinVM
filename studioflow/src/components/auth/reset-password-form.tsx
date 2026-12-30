@@ -2,7 +2,7 @@
 
 import { PasswordInput } from "@/components/ui/password-input";
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { resetPasswordAction } from "@/app/(auth)/actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -13,7 +13,6 @@ type ResetPasswordFormProps = {
 };
 
 export function ResetPasswordForm({ initialError }: ResetPasswordFormProps) {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -60,24 +59,11 @@ export function ResetPasswordForm({ initialError }: ResetPasswordFormProps) {
       return;
     }
 
-    startTransition(async () => {
-      const supabase = createSupabaseBrowserClient();
-      const { error: updateError } = await supabase.auth.updateUser({
-        password,
-      });
-
-      if (updateError) {
-        setError("No se pudo actualizar la contraseña.");
-        return;
-      }
-
-      await supabase.auth.signOut({ scope: "global" });
-      router.push("/login?status=password_reset");
-      router.refresh();
-    });
+    const data = new FormData(event.currentTarget);
+    startTransition(async () => resetPasswordAction(data));
   }
 
-  if (initialError) {
+  if (initialError && !ready) {
     return (
       <Alert variant="destructive">
         <AlertTitle>Enlace no disponible</AlertTitle>
@@ -99,6 +85,7 @@ export function ResetPasswordForm({ initialError }: ResetPasswordFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {initialError && <p role="alert" className="text-sm text-destructive">{initialError}</p>}
       <div className="space-y-2">
         <Label htmlFor="password">Nueva contraseña</Label>
         <PasswordInput

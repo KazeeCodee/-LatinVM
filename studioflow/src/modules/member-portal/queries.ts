@@ -106,11 +106,12 @@ export async function getMemberProfileSnapshot(
 
   const [profileRecord] = await db
     .select({
-      fullName: profiles.fullName,
+      fullName: members.fullName,
       email: profiles.email,
-      phone: profiles.phone,
+      phone: members.phone,
     })
     .from(profiles)
+    .innerJoin(members, eq(members.profileId, profiles.id))
     .where(eq(profiles.id, profileId))
     .limit(1);
 

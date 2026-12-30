@@ -22,9 +22,12 @@ import {
   recordCharge,
   recordedCharge,
   reserve,
+  reservePublic,
+  publicContract,
   saveAgreement,
   type Contract,
 } from "./store";
+import { completeEnrollment, pendingEnrollments, enrollmentReady } from "./enrollment";
 
 async function bind(item: Agreement, seller: string, expected?: string) {
   if (item.collector_id !== seller || (expected && expected !== item.external_reference)) return null;
@@ -32,28 +35,54 @@ async function bind(item: Agreement, seller: string, expected?: string) {
 }
 
 export async function checkout(student: string, tier: Tier): Promise<{ url: string } | { notice: string }> {
+  return startCheckout({ student }, tier);
+}
+
+export async function publicCheckout(email: string, tier: Tier, previous?: string) {
+  if (!enrollmentReady()) return { notice: "unavailable" } as const;
+  return startCheckout({ email, previous }, tier);
+}
+
+async function startCheckout(
+  owner: { student: string } | { email: string; previous?: string },
+  tier: Tier,
+): Promise<{ url: string; reference?: string } | { notice: string; reference?: string }> {
   if (!process.env.MP_ACCESS_TOKEN?.trim() || !process.env.MP_WEBHOOK_SECRET?.trim())
     return { notice: "unavailable" };
   const seller = await sellerId();
-  const reservation = await reserve(student, tier);
+  const reservation = "student" in owner ? await reserve(owner.student, tier)
+    : await reservePublic(owner.email, tier, owner.previous);
   if (!reservation) return { notice: "existing" };
-  const { row, created } = reservation;
+  const { created } = reservation;
+  let row = reservation.row;
+  if (!created && "email" in owner && !row.preapproval_id &&
+      (row.status === "creating" || row.status === "error")) {
+    // A timeout can happen after Mercado Pago processed the request. Only the
+    // original browser can recover the exact order, without another POST.
+    await sync(row, seller);
+    const refreshed = await publicContract(row.id);
+    if (!refreshed?.preapproval_id) return { notice: "error" };
+    row = refreshed;
+  }
   if (!created && (row.status !== "pending" || !row.preapproval_id)) return { notice: "existing" };
+  const failure = "email" in owner ? { notice: "error", reference: row.id } : { notice: "error" };
   try {
     const remote = created
-      ? await createAgreement(row.id, row.email, tier)
+      ? await createAgreement(row.id, row.email, tier, !!row.signup_email)
       : await fetchAgreement(row.preapproval_id!);
     const saved = await bind(remote, seller, row.id);
     if (!saved) throw new Error("Invalid agreement");
     if (saved.row.status !== "pending") return { notice: "updated" };
     const url = checkoutUrl(remote);
-    return url ? { url } : { notice: "error" };
+    if (!url) return failure;
+    return "email" in owner ? { url, reference: row.id } : { url };
   } catch (error) {
     if (created) {
       const rejected = error instanceof ProviderError && [400, 401, 403, 422].includes(error.code);
       await creationFailure(row.id, rejected);
+      if (rejected) return { notice: "error" };
     }
-    return { notice: "error" };
+    return failure;
   }
 }
 
@@ -66,6 +95,8 @@ async function settle(row: Contract, invoice: string, payment: Payment, seller: 
   )
     return;
   await recordCharge(row, invoice, payment);
+  if (row.signup_email && payment.status === "approved" && !payment.transaction_amount_refunded)
+    await completeEnrollment(row.id);
 }
 
 async function syncInvoice(row: Contract, invoice: Invoice, seller: string, fetched?: Payment) {
@@ -117,6 +148,11 @@ export async function manageSubscription(student: string, id: string, cancel: bo
   return sync(row, await sellerId(), cancel);
 }
 
+export async function refreshPublicCheckout(id: string) {
+  const row = await publicContract(id);
+  if (row?.preapproval_id) await sync(row, await sellerId());
+}
+
 // Webhook bodies are only pointers. Match the authoritative invoice to the exact
 // preapproval before crediting a payment, including the first regular payment.
 export async function processEvent(topic: string, id: string): Promise<void> {
@@ -148,13 +184,17 @@ export async function processEvent(topic: string, id: string): Promise<void> {
 }
 
 export async function reconcileSubscriptions() {
-  const queue = await reconciliationQueue();
-  if (!queue.length) return { checked: 0, failed: 0 };
-  const seller = await sellerId();
+  const pending = await pendingEnrollments();
   let failed = 0;
+  for (const item of pending) {
+    try { await completeEnrollment(item.id); } catch { failed++; }
+  }
+  const queue = await reconciliationQueue();
+  if (!queue.length) return { checked: pending.length, failed };
+  const seller = await sellerId();
   for (let i = 0; i < queue.length; i += 4) {
     const batch = await Promise.allSettled(queue.slice(i, i + 4).map((row) => sync(row, seller)));
     failed += batch.filter((result) => result.status === "rejected" || result.value === "error").length;
   }
-  return { checked: queue.length, failed };
+  return { checked: queue.length + pending.length, failed };
 }

@@ -98,6 +98,8 @@ export const profiles = pgTable("profiles", {
   phone: text("phone"),
   role: roleEnum("role").notNull().default("member"),
   status: userStatusEnum("status").notNull().default("active"),
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
+  passwordExpiresAt: timestamp("password_expires_at", { withTimezone: true, mode: "date" }),
   ...timestamps,
 }, (table) => ({
   emailIdx: uniqueIndex("profiles_email_unique").on(table.email),

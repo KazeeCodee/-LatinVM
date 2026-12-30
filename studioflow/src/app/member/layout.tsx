@@ -12,6 +12,7 @@ export default async function MemberLayout({ children }: MemberLayoutProps) {
   return (
     <AppShell
       role={profile.role}
+      dualAccess={profile.dualAccess}
       user={{
         name: profile.fullName,
         email: profile.email,

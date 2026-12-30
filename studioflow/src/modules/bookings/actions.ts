@@ -69,7 +69,7 @@ export async function createMemberBookingAction(formData: FormData) {
 }
 
 export async function cancelBookingAction(formData: FormData) {
-  const { profile } = await requireAuthenticatedContext();
+  const { profile } = await requireAuthenticatedContext("member");
   if (profile.role !== "member" && !hasAbility(profile, "cancel")) redirect("/admin/bookings");
   let redirectTo: string;
   let bookingId: string;
@@ -104,7 +104,7 @@ export async function cancelBookingAction(formData: FormData) {
 }
 
 export async function rescheduleBookingAction(formData: FormData) {
-  const { profile } = await requireAuthenticatedContext();
+  const { profile } = await requireAuthenticatedContext("member");
   if (profile.role !== "member" && !hasAbility(profile, "reschedule")) redirect("/admin/bookings");
   let redirectTo: string;
   let bookingId: string;

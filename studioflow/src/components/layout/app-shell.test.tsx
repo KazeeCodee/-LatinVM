@@ -1,7 +1,25 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { AppShell } from "@/components/layout/app-shell";
 
 describe("AppShell", () => {
+  it("conserva ambos grupos al abrir el menú móvil y al contraer el de escritorio", async () => {
+    render(
+      <AppShell role="student" dualAccess user={{ name: "Ana", email: "ana@example.com" }}>
+        <div>Panel</div>
+      </AppShell>,
+    );
+    expect(screen.getByText("Creador y estudiante")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Contraer menú" }));
+    expect(screen.getByTitle("Creador · Inicio")).toHaveAttribute("href", "/member");
+    expect(screen.getByTitle("Estudiante · Inicio")).toHaveAttribute("href", "/estudiante");
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
+    const menu = within(await screen.findByRole("dialog"));
+    expect(menu.getAllByRole("link", { name: "Inicio" }).map((link) => link.getAttribute("href")))
+      .toEqual(["/member", "/estudiante"]);
+    expect(menu.getByRole("link", { name: "Reservar" })).toHaveAttribute("href", "/member/bookings/new");
+    expect(menu.getByRole("link", { name: "Mis cursos" })).toHaveAttribute("href", "/estudiante/cursos");
+  });
+
   it("renderiza navegación y contenido", () => {
     render(
       <AppShell

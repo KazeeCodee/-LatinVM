@@ -16,6 +16,9 @@ export type AuthenticatedProfile = {
   email: string;
   fullName: string;
   role: AppRole;
+  dualAccess?: boolean;
+  mustChangePassword?: boolean;
+  passwordExpiresAt?: Date | null;
   permissions?: readonly string[] | null;
   status: "active" | "inactive" | "suspended";
 };

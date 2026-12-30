@@ -39,6 +39,7 @@ export async function proxy(request: NextRequest) {
     isDevelopment: process.env.NODE_ENV === "development",
     nonce,
     supabaseUrl,
+    planCheckout: ["/planes", "/estudiante/plan"].includes(pathname),
     spaceGallery: galleryPath === "/member/bookings/new" || galleryPath === "/member/spaces" || galleryPath?.startsWith("/member/spaces/"),
     websiteEditor: pathname === "/admin/web" || (pathname === "/login" && request.nextUrl.searchParams.get("next") === "/admin/web"),
   });

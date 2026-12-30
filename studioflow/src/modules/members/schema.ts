@@ -1,12 +1,14 @@
 import { z } from "zod";
 
 const memberStatusSchema = z.enum(["active", "inactive", "suspended"]);
+export const portalEmailSchema = z.string().trim().toLowerCase().max(254).email("Ingresá un email válido.");
 
 export const memberSchema = z.object({
   fullName: z.string().trim().min(2, "El nombre es obligatorio."),
-  email: z.string().email("Ingresá un email válido."),
+  email: portalEmailSchema,
   phone: z.string().trim().optional(),
-  password: z.string().min(8, "La contraseña inicial debe tener al menos 8 caracteres."),
+  // A password is required only when there is no verified account to link.
+  password: z.string().optional(),
   status: memberStatusSchema.default("active"),
   planId: z.string().uuid("Seleccioná un plan válido."),
   notes: z.string().trim().optional(),

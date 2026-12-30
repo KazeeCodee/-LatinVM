@@ -20,6 +20,7 @@ const errorMessages: Record<string, string> = {
 type ResetPasswordPageProps = {
   searchParams: Promise<{
     error?: string;
+    first?: string;
   }>;
 };
 
@@ -34,7 +35,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
           <CardHeader className="space-y-3">
             <h1 className="text-2xl font-bold tracking-tight">Definir nueva contraseña</h1>
             <p className="text-sm leading-6 text-muted-foreground">
-              Elegí una contraseña nueva para volver a entrar a LatinVM.
+              {params.first === "1" ? "Antes de entrar, reemplazá la contraseña provisoria que recibiste por correo. Esta será tu clave para todo LatinVM." : "Elegí una contraseña nueva para volver a entrar a LatinVM."}
             </p>
           </CardHeader>
           <CardContent className="space-y-6">

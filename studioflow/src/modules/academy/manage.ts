@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { FormFeedbackError } from "@/lib/form-action-state";
+import { withPortalAccount } from "@/services/members/portal-account";
 import {
   activities,
   check,
@@ -26,7 +27,7 @@ const optionalId = (value: string) => (value ? id.parse(value) : crypto.randomUU
 async function saveStudent(form: FormData, actor: AuthenticatedProfile) {
   const read = (name: string) => String(form.get(name) ?? "").trim();
   const creating = !read("id");
-  const name = title.parse(read("name"));
+  const name = creating && !read("name") ? "" : title.parse(read("name"));
   const phone = z.string().max(40).parse(read("phone"));
   const mode = z.enum(["manual", "subscription"]).parse(read("billing_mode"));
   const manual = mode === "manual";
@@ -38,58 +39,53 @@ async function saveStudent(form: FormData, actor: AuthenticatedProfile) {
   const courses = all ? [] : [...new Set(z.array(id).max(500).parse(form.getAll("course")))];
   check(all || courses.length, "Elegí al menos un curso para este plan.");
   const status = z.enum(["active", "suspended"]).parse(read("status"));
-  let studentId: string;
-  let email = "";
-  if (creating) {
-    email = z.email().max(254).parse(read("email").toLowerCase());
-    const password = z.string().min(8).max(128).parse(read("password"));
-    const result = await createSupabaseAdminClient().auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: { full_name: name },
-    });
-    check(
-      result.data.user && !result.error,
-      "No se pudo crear el acceso. Verificá el correo y la contraseña o si la cuenta ya existe.",
-    );
-    studentId = result.data.user.id;
-  } else studentId = id.parse(read("id"));
-  try {
-    await getDb().transaction(async (tx) => {
+  const save = async (tx: Transaction, studentId: string) => {
+    if (creating) {
+      await tx.execute(sql`insert into private.students(id,plan,starts_on,ends_on,all_courses,billing_mode,status)
+        values(${studentId},${plan},${start},${end},${all},${mode},${status})`);
+    } else {
+      // Lock the shared login before deciding whether this change also affects it.
+      const [profile] = await tx.execute(sql`select id from public.profiles
+        where id=${studentId} and role in ('member','student')
+        and exists(select 1 from private.students where id=${studentId} and billing_mode=${mode})
+        for update`);
+      check(profile, "No encontramos al estudiante con esa modalidad de acceso.");
+      await tx.execute(sql`update public.profiles set full_name=${name},phone=${phone || null},
+        status=case when exists(select 1 from public.members where profile_id=${studentId})
+          then status else ${status}::public.user_status end, updated_at=now() where id=${studentId}`);
+      // A profile edit may never change the billing mode or grant paid access.
+      await tx.execute(sql`update private.students set status=${status}
+        ${manual ? sql`,plan=${plan},starts_on=${start},ends_on=${end},all_courses=${all}` : sql``}
+        where id=${studentId} and billing_mode=${mode}`);
+      if (manual) await tx.execute(sql`delete from private.enrollments where student_id=${studentId}`);
+    }
+    if (!all)
+      await tx.execute(sql`insert into private.enrollments(student_id,course_id) values
+      ${sql.join(
+        courses.map((course) => sql`(${studentId},${course})`),
+        sql`,`,
+      )}`);
+    await audit(tx, actor, creating ? "student.created" : "student.updated", studentId);
+    return base + "/estudiantes/" + studentId;
+  };
+  if (!creating) {
+    return getDb().transaction(async (tx) => {
       await lockActor(tx, actor);
-      if (creating) {
-        await tx.execute(sql`insert into public.profiles(id,full_name,email,phone,role,status)
-          values(${studentId},${name},${email},${phone || null},'student',${status})`);
-        await tx.execute(sql`insert into private.students(id,plan,starts_on,ends_on,all_courses,billing_mode)
-          values(${studentId},${plan},${start},${end},${all},${mode})`);
-      } else {
-        // A profile edit may never change the billing mode or grant paid access.
-        const [updated] =
-          await tx.execute(sql`update public.profiles set full_name=${name},phone=${phone || null},status=${status},updated_at=now()
-          where id=${studentId} and role='student'
-          and exists(select 1 from private.students where id=${studentId} and billing_mode=${mode})
-          returning id`);
-        check(updated, "No encontramos al estudiante con esa modalidad de acceso.");
-        if (manual) {
-          await tx.execute(sql`update private.students set plan=${plan},starts_on=${start},ends_on=${end},all_courses=${all}
-            where id=${studentId} and billing_mode='manual'`);
-          await tx.execute(sql`delete from private.enrollments where student_id=${studentId}`);
-        }
-      }
-      if (!all)
-        await tx.execute(sql`insert into private.enrollments(student_id,course_id) values
-        ${sql.join(
-          courses.map((course) => sql`(${studentId},${course})`),
-          sql`,`,
-        )}`);
-      await audit(tx, actor, creating ? "student.created" : "student.updated", studentId);
+      return save(tx, id.parse(read("id")));
     });
+  }
+  try {
+    return await withPortalAccount(actor, "student", {
+      fullName: name,
+      phone,
+      email: read("email"),
+      password: String(form.get("password") ?? ""),
+      status,
+    }, save);
   } catch (error) {
-    if (creating) await createSupabaseAdminClient().auth.admin.deleteUser(studentId);
+    if (error instanceof FormFeedbackError) throw new AcademyError(error.message);
     throw error;
   }
-  return base + "/estudiantes/" + studentId;
 }
 
 async function grade(

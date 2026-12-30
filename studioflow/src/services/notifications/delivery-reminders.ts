@@ -29,7 +29,7 @@ export async function listDeliveryExpiryReminders(now: Date) {
     where d.expires_at > ${cutoff} and d.expires_at <= ${weekAhead}
       and d.published_at <= ${cutoff}
       and b.status in ('confirmed', 'completed') and b.starts_at <= ${cutoff}
-      and m.status = 'active' and p.status = 'active' and p.role = 'member'
+      and m.status = 'active' and p.status = 'active' and p.role in ('member','student')
     order by d.expires_at, d.booking_id
   `);
   return rows.map((row) => {

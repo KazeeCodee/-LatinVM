@@ -39,7 +39,7 @@ describe("recordatorios de grabaciones", () => {
     expect(params.slice(0, 2)).toEqual(["2026-12-20T12:00:00.000Z", "2026-12-27T12:00:00.000Z"]);
     expect(sql).toContain("b.status in ('confirmed', 'completed')");
     expect(sql).toContain("p.id = m.profile_id");
-    expect(sql).toContain("m.status = 'active' and p.status = 'active' and p.role = 'member'");
+    expect(sql).toContain("m.status = 'active' and p.status = 'active' and p.role in ('member','student')");
     expect(sql).not.toMatch(/folder_url|member_plans/);
     expect(sendEmail).not.toHaveBeenCalled();
     expect(result.deliveryReminderCount).toBe(0);
